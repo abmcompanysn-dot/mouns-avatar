@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<title>Scène du direct — Moun's, avatar IA</title>
+<link rel="stylesheet" href="/polices.css">
+<style>
+  :root {
+    --nuit: #04060c; --nuit2: #0a1020; --cyan: #5ee7ff; --cyan-pale: #c9fbff; --or: #d4a64a; --or-clair: #fbe7a6;
+    --blanc: #eaf6ff; --rouge: #ff3b4e;
+    --hud: 'Chakra Petch', 'Segoe UI', sans-serif; --texte: 'Manrope', 'Segoe UI', Arial, sans-serif; --marque: 'Cinzel', Georgia, serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--nuit); color: var(--blanc); font-family: var(--texte); }
+  #scene { position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: radial-gradient(760px 760px at 50% 40%, rgba(94,231,255,.13), transparent 62%),
+                radial-gradient(1100px 700px at 50% 34%, rgba(212,166,74,.10), transparent 60%),
+                radial-gradient(1600px 1200px at 50% 45%, #0c1426 0%, #060912 55%, #020306 100%); }
+  canvas#fond { position: absolute; inset: 0; }
+
+  /* coins coupés, comme une interface de vaisseau */
+  .chanfrein { clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px); }
+
+  /* haut (sous la barre de TikTok) */
+  .haut { position: absolute; top: 200px; left: 60px; right: 60px; display: flex; align-items: center; gap: 16px; }
+  .pastille { display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 24px;
+    font: 700 25px/1 var(--hud); letter-spacing: .16em; text-transform: uppercase; }
+  .direct { background: var(--rouge); color: #fff; box-shadow: 0 0 28px rgba(255,59,78,.45); }
+  .direct i { width: 13px; height: 13px; border-radius: 50%; background: #fff; animation: battre 1.4s ease-in-out infinite; }
+  .ia { color: var(--cyan-pale); background: rgba(94,231,255,.10); box-shadow: inset 0 0 0 2px rgba(94,231,255,.7), 0 0 24px rgba(94,231,255,.25); }
+  .marque { margin-left: auto; display: flex; align-items: center; gap: 14px; font: 700 34px/1 var(--marque); letter-spacing: .12em; color: var(--or-clair); }
+  .marque img { height: 62px; filter: drop-shadow(0 0 12px rgba(212,166,74,.5)); }
+  .marque img.mot { height: 46px; filter: drop-shadow(0 0 14px rgba(94,231,255,.35)); }
+  @keyframes battre { 50% { opacity: .3; } }
+
+  .sujet { position: absolute; top: 290px; left: 60px; right: 60px; }
+  .sujet small { display: flex; align-items: center; gap: 14px; font: 600 22px/1 var(--hud); letter-spacing: .3em; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; }
+  .sujet small::after { content: ""; flex: 0 0 160px; height: 1px; background: linear-gradient(90deg, rgba(94,231,255,.7), transparent); }
+  .sujet h1 { font: 700 52px/1.08 var(--hud); color: var(--blanc); text-wrap: balance; max-width: 960px; letter-spacing: .01em;
+    text-shadow: 0 0 30px rgba(94,231,255,.25); transition: opacity .5s, transform .5s, filter .5s; }
+  .sujet h1.change { opacity: 0; transform: translateY(12px); filter: blur(6px); }
+
+  /* l'avatar */
+  #avatar { position: absolute; left: 96px; top: 440px; width: 800px; height: 1000px;
+    transition: transform 1s cubic-bezier(.2,.8,.2,1); transform-origin: 50% 85%; }
+  #scene.avec-produit #avatar { transform: translate(-205px, 40px) scale(.76); }
+  #avatar svg { width: 100%; height: 100%; overflow: visible; }
+  .tourne { transform-box: fill-box; transform-origin: center; animation: tourner 40s steps(600) infinite; }
+  .tourne.inverse { animation-duration: 26s; animation-timing-function: steps(390); animation-direction: reverse; }
+  .tourne.vite { animation-duration: 6s; animation-timing-function: steps(90); }
+  @keyframes tourner { to { transform: rotate(360deg); } }
+  #balayage { animation: balayer 5.5s steps(45) infinite; }
+  @keyframes balayer { 0%, 55% { transform: translateX(-420px); } 100% { transform: translateX(420px); } }
+
+  /* plaque du nom (à droite de la tête) */
+  #plaque { position: absolute; left: 790px; top: 720px; width: 250px; transition: opacity .6s; }
+  #scene.avec-produit #plaque { opacity: 0; }
+  #plaque b { display: block; font: 700 56px/1 var(--hud); letter-spacing: .06em; white-space: nowrap;
+    background: linear-gradient(180deg, var(--or-clair), var(--or) 60%, #a97b2c); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgba(212,166,74,.35)); }
+  #plaque span { display: block; margin-top: 12px; font: 600 16px/1.4 var(--hud); letter-spacing: .2em; text-transform: uppercase; color: var(--cyan-pale); opacity: .85; }
+  #plaque em { display: flex; align-items: baseline; gap: 10px; margin-top: 22px; font: 500 18px/1 var(--hud); font-style: normal; letter-spacing: .2em;
+    text-transform: uppercase; color: rgba(234,246,255,.6); }
+  #plaque em strong { font: 700 40px/1 var(--hud); color: var(--blanc); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+
+  /* bienvenue : à gauche en haut, hors des commentaires de TikTok */
+  #accueils { position: absolute; left: 60px; top: 500px; display: flex; flex-direction: column; gap: 14px; z-index: 5; }
+  .accueil { position: relative; display: flex; align-items: center; gap: 16px; padding: 12px 30px 12px 14px; max-width: 540px;
+    background: linear-gradient(100deg, rgba(10,22,40,.92), rgba(6,12,24,.78)); box-shadow: inset 0 0 0 1.5px rgba(94,231,255,.45);
+    animation: entrer .7s cubic-bezier(.2,.9,.3,1.15) both; overflow: hidden; }
+  .accueil::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(201,251,255,.35) 50%, transparent 70%);
+    transform: translateX(-100%); animation: reflet 1.2s .25s ease-out both; }
+  .accueil .hex { width: 54px; height: 54px; flex: none; display: grid; place-items: center; font: 700 26px/1 var(--hud); color: #04060c;
+    background: linear-gradient(135deg, var(--or-clair), var(--or) 55%, #a97b2c);
+    clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
+  .accueil small { display: block; font: 600 16px/1 var(--hud); letter-spacing: .3em; color: var(--cyan); margin-bottom: 6px; }
+  .accueil b { display: block; font: 700 32px/1.05 var(--hud); color: var(--blanc); letter-spacing: .02em; }
+  .accueil.sort { animation: sortir .5s ease-in both; }
+  @keyframes entrer { from { opacity: 0; transform: translateX(-90px); filter: blur(8px); } }
+  @keyframes sortir { to { opacity: 0; transform: translateX(-60px); filter: blur(6px); } }
+  @keyframes reflet { to { transform: translateX(100%); } }
+
+  /* sous-titres */
+  #paroles { position: absolute; left: 60px; right: 60px; top: 1262px; min-height: 130px; padding: 24px 36px 28px;
+    background: linear-gradient(180deg, rgba(10,20,38,.88), rgba(4,8,16,.86)); box-shadow: inset 0 0 0 1.5px rgba(94,231,255,.32);
+    font: 700 42px/1.3 var(--texte); text-wrap: pretty; transition: opacity .35s; z-index: 4; }
+  #paroles::before { content: attr(data-nom) " · en direct"; display: block; margin-bottom: 10px; font: 600 17px/1 var(--hud);
+    letter-spacing: .32em; text-transform: uppercase; color: var(--cyan); }
+  #paroles.vide { opacity: 0; }
+  #paroles span { color: rgba(234,246,255,.34); transition: color .1s, text-shadow .1s; }
+  #paroles span.dit { color: var(--blanc); }
+  #paroles span.maintenant { color: var(--cyan-pale); text-shadow: 0 0 18px rgba(94,231,255,.8); }
+  #contact { display: none; margin-top: 26px; padding: 12px 16px 13px; background: rgba(16,166,86,.16);
+    box-shadow: inset 0 0 0 1.5px rgba(37,211,102,.75), 0 0 24px rgba(37,211,102,.2); }
+  #contact.appel { animation: appel 1.1s ease-in-out infinite; }
+  @keyframes appel { 50% { transform: scale(1.07); box-shadow: inset 0 0 0 2px #25d366, 0 0 46px rgba(37,211,102,.6); } }
+  #actions { position: absolute; top: 1281px; right: 96px; display: flex; gap: 10px; z-index: 5; opacity: 0; transform: translateY(6px);
+    transition: opacity .4s, transform .4s; pointer-events: none; }
+  #actions.visible { opacity: 1; transform: none; }
+  #actions span { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; font: 700 15px/1 var(--hud); letter-spacing: .14em;
+    text-transform: uppercase; color: var(--or-clair); background: rgba(212,166,74,.12); box-shadow: inset 0 0 0 1.5px rgba(212,166,74,.6);
+    animation: battre 1.6s ease-in-out infinite; }
+  #actions span:nth-child(2) { animation-delay: .25s; } #actions span:nth-child(3) { animation-delay: .5s; }
+  #actions b { font: 700 19px/1 var(--hud); color: var(--blanc); }
+  .accueil.note .hex { background: linear-gradient(135deg, #c9fbff, #5ee7ff 55%, #2a9fc0); }
+  .accueil.note small { color: var(--or-clair); }
+  #contact small { display: block; font: 600 14px/1 var(--hud); letter-spacing: .28em; color: #7dffb0; margin-bottom: 8px; }
+  #contact strong { display: block; font: 700 24px/1 var(--hud); color: #fff; letter-spacing: .02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* fiche produit */
+  #produit { position: absolute; right: 50px; top: 470px; width: 530px; max-height: 770px; overflow: hidden; padding: 30px 32px 28px;
+    background: linear-gradient(165deg, rgba(12,24,44,.95), rgba(4,8,16,.96)); box-shadow: inset 0 0 0 1.5px rgba(212,166,74,.55), 0 0 60px rgba(94,231,255,.12);
+    opacity: 0; transform: translateX(90px); transition: opacity .6s, transform .8s cubic-bezier(.2,.8,.2,1); z-index: 6; }
+  #scene.avec-produit #produit { opacity: 1; transform: none; }
+  #produit .photo { height: 190px; margin-bottom: 22px; background: #0b1424 center/cover no-repeat; display: none; }
+  #produit .photo.visible { display: block; }
+  #produit .tete { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+  #produit .tete[hidden] { display: none; }
+  #produit .tete img { height: 34px; max-width: 220px; object-fit: contain; filter: drop-shadow(0 0 10px rgba(94,231,255,.35)); }
+  #produit small { font: 600 17px/1.3 var(--hud); letter-spacing: .2em; text-transform: uppercase; color: var(--cyan); }
+  #produit h2 { margin: 8px 0 12px; font: 700 40px/1.08 var(--hud); color: var(--blanc); text-wrap: balance; }
+  #produit .prix { font: 800 31px/1.22 var(--texte); color: var(--or-clair); text-wrap: balance; }
+  #produit .plus { margin-top: 8px; font: 500 21px/1.35 var(--texte); color: rgba(234,246,255,.66); }
+  #produit ul { list-style: none; margin: 18px 0 0; display: grid; gap: 9px; }
+  #produit li { position: relative; padding-left: 30px; font: 500 24px/1.3 var(--texte); color: rgba(234,246,255,.92); }
+  #produit li::before { content: ""; position: absolute; left: 3px; top: 11px; width: 12px; height: 12px; background: var(--cyan);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  #produit .bas { display: flex; align-items: center; gap: 20px; margin-top: 22px; padding-top: 20px; border-top: 1px solid rgba(94,231,255,.22); }
+  #produit .bas img { width: 116px; height: 116px; background: #fff; padding: 8px; }
+  #produit .bas p { font: 600 23px/1.3 var(--texte); color: rgba(234,246,255,.8); }
+  #produit .bas b { display: block; margin-top: 6px; color: var(--or-clair); font-weight: 800; word-break: break-all; }
+
+  /* question du public : prend la place du sujet, avec le prénom en grand */
+  .sujet { transition: opacity .4s, transform .5s; }
+  #scene.avec-question .sujet { opacity: 0; transform: translateY(-20px); }
+  #question { position: absolute; top: 280px; left: 60px; right: 60px; display: flex; gap: 24px; align-items: center; padding: 24px 32px 26px 26px; z-index: 7;
+    background: linear-gradient(100deg, rgba(14,34,56,.96), rgba(6,12,24,.92)); box-shadow: inset 0 0 0 2px rgba(94,231,255,.65);
+    opacity: 0; transform: translateY(-40px) scale(.96); transition: opacity .35s, transform .6s cubic-bezier(.2,1.3,.4,1); }
+  #scene.avec-question #question { opacity: 1; transform: none; }
+  #question .hex { width: 96px; height: 96px; flex: none; display: grid; place-items: center; font: 700 46px/1 var(--hud); color: #04060c;
+    background: linear-gradient(135deg, #c9fbff, #5ee7ff 55%, #2a9fc0); clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
+  #question div { flex: 1; min-width: 0; }
+  #question small { display: flex; justify-content: space-between; gap: 16px; font: 600 20px/1.1 var(--hud); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+  #question small b { color: var(--or-clair); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #question small i { font-style: normal; flex: none; }
+  #question.reflechit small i { animation: battre 1s ease-in-out infinite; }
+  #question p { margin-top: 10px; font: 700 37px/1.18 var(--texte); text-wrap: balance; overflow-wrap: anywhere; }
+  #question p:empty { display: none; }
+
+  /* quiz et votes du public */
+  #scene.avec-jeu #avatar { transform: translate(-205px, 40px) scale(.76); }
+  #scene.avec-jeu #plaque { opacity: 0; }
+  #scene.trois-d.avec-jeu #avatar3d { transform: translate(-330px, 30px) scale(.8); }
+  #jeu { position: absolute; right: 50px; top: 470px; width: 560px; padding: 28px 30px 30px; z-index: 6;
+    background: linear-gradient(165deg, rgba(12,24,44,.96), rgba(4,8,16,.97)); box-shadow: inset 0 0 0 2px rgba(212,166,74,.65);
+    opacity: 0; transform: translateX(90px); transition: opacity .5s, transform .8s cubic-bezier(.2,1.1,.3,1); }
+  #scene.avec-jeu #jeu { opacity: 1; transform: none; }
+  #jeu header { display: flex; justify-content: space-between; align-items: center; font: 700 24px/1 var(--hud); letter-spacing: .16em; text-transform: uppercase; color: var(--or-clair); }
+  #jeu header b { font: 700 46px/1 var(--hud); letter-spacing: 0; color: var(--blanc); font-variant-numeric: tabular-nums; }
+  #jeu header b.presse { color: var(--rouge); }
+  #jeu h2 { margin: 16px 0 20px; font: 700 34px/1.16 var(--hud); text-wrap: balance; }
+  #jeu .choix { position: relative; display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 16px; min-height: 84px; margin-top: 12px;
+    padding: 10px 18px 10px 14px; background: rgba(94,231,255,.07); overflow: hidden; transition: opacity .5s, background .5s; }
+  #jeu .choix i { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(94,231,255,.16), rgba(94,231,255,.42)); transform: scaleX(0); transform-origin: left; transition: transform .6s cubic-bezier(.2,.9,.3,1); }
+  #jeu .choix > * { position: relative; } #jeu .choix > i { position: absolute; }
+  #jeu .choix b { width: 56px; height: 56px; display: grid; place-items: center; font: 700 34px/1 var(--hud); color: #04060c; background: linear-gradient(135deg, var(--or-clair), var(--or)); }
+  #jeu .choix span { font: 700 27px/1.15 var(--texte); }
+  #jeu .choix em { font: 700 27px/1 var(--hud); font-style: normal; color: var(--cyan-pale); font-variant-numeric: tabular-nums; }
+  #jeu .choix.perd { opacity: .38; }
+  #jeu .choix.gagne { background: rgba(37,211,102,.24); box-shadow: inset 0 0 0 2px #25d366; }
+  #jeu .choix.gagne i { background: linear-gradient(90deg, rgba(37,211,102,.2), rgba(37,211,102,.5)); }
+  #jeu footer { margin-top: 20px; font: 700 23px/1.35 var(--texte); color: var(--cyan-pale); }
+  #jeu footer ol { list-style: none; display: grid; gap: 8px; margin-top: 10px; }
+  #jeu footer li { display: flex; justify-content: space-between; font: 700 25px/1 var(--hud); color: var(--blanc); }
+  #jeu footer li:first-child { color: var(--or-clair); }
+
+  canvas#effets { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+  #merci { position: absolute; left: 0; right: 0; top: 1120px; text-align: center; z-index: 9; pointer-events: none; opacity: 0;
+    font: 700 58px/1.1 var(--hud); color: var(--or-clair); text-shadow: 0 4px 24px #000, 0 0 40px rgba(212,166,74,.7); }
+  #merci.va { animation: merci 3.4s cubic-bezier(.2,1.2,.3,1) both; }
+  @keyframes merci { 0% { opacity: 0; transform: scale(.5); } 12%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-50px); } }
+
+  #son { position: absolute; inset: 0; display: none; place-items: center; background: rgba(0,0,0,.6); z-index: 20; cursor: pointer;
+    font: 700 40px/1.3 var(--hud); text-align: center; }
+  #son span { padding: 30px 46px; background: var(--nuit2); box-shadow: inset 0 0 0 2px var(--cyan); }
+  /* Moun's en 3D (page/avatar3d.js) : remplace l'androïde dès que le modèle est chargé */
+  #avatar3d { position: absolute; left: 60px; top: 380px; width: 1080px; height: 1050px; display: none;
+    transition: transform 1s cubic-bezier(.2,.8,.2,1); transform-origin: 50% 85%; }
+  #scene.trois-d #avatar3d { display: block; }
+  #scene.trois-d #avatar { display: none; }
+  #scene.trois-d.avec-produit #avatar3d { transform: translate(-330px, 30px) scale(.8); }
+  #scene.trois-d #plaque { left: auto; right: 40px; top: 470px; width: 230px; }
+  #scene.trois-d #accueils { left: 40px; top: 470px; }
+  #scene.trois-d .accueil { max-width: 400px; }
+  @media (prefers-reduced-motion: reduce) { .tourne, #balayage, .direct i { animation: none; } }
+</style>
+</head>
+<body>
+<div id="scene">
+  <canvas id="fond" width="1080" height="1920"></canvas>
+  <canvas id="avatar3d" width="1080" height="1050" aria-label="Moun's, avatar IA en 3D"></canvas>
+
+  <div class="haut">
+    <span class="pastille direct chanfrein"><i></i>En direct</span>
+    <span class="pastille ia chanfrein">Avatar IA</span>
+    <span class="marque"><img id="marque-logo" src="/logos/abmcy-site-afrique.svg" alt=""><span id="marque">ABMCY</span></span>
+  </div>
+
+  <div class="sujet"><small>Sujet du direct</small><h1 id="sujet">…</h1></div>
+
+  <div id="avatar">
+    <svg viewBox="0 0 800 1000" aria-label="Moun's, avatar IA">
+      <defs>
+        <linearGradient id="coque" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#26324a"/><stop offset=".45" stop-color="#111827"/><stop offset="1" stop-color="#04060b"/>
+        </linearGradient>
+        <radialGradient id="reflet" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".34"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="lisere" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#5ee7ff" stop-opacity=".95"/><stop offset=".38" stop-color="#5ee7ff" stop-opacity="0"/>
+          <stop offset=".62" stop-color="#e0b75c" stop-opacity="0"/><stop offset="1" stop-color="#fbe7a6" stop-opacity=".95"/>
+        </linearGradient>
+        <linearGradient id="visiere" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#01030a"/><stop offset=".5" stop-color="#0a2532"/><stop offset="1" stop-color="#01030a"/>
+        </linearGradient>
+        <radialGradient id="oeil" cx="50%" cy="50%" r="60%">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9fbff"/><stop offset="1" stop-color="#3fd8ff"/>
+        </radialGradient>
+        <linearGradient id="or" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fbe7a6"/><stop offset=".55" stop-color="#e0b75c"/><stop offset="1" stop-color="#a97b2c"/>
+        </linearGradient>
+        <linearGradient id="barres" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c9fbff"/><stop offset=".6" stop-color="#5ee7ff"/><stop offset="1" stop-color="#e0b75c"/>
+        </linearGradient>
+        <linearGradient id="anneau" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#5ee7ff" stop-opacity=".1"/><stop offset=".5" stop-color="#fbe7a6"/><stop offset="1" stop-color="#5ee7ff" stop-opacity=".1"/>
+        </linearGradient>
+        <linearGradient id="armure" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1c2638"/><stop offset="1" stop-color="#05070c"/>
+        </linearGradient>
+        <linearGradient id="balai" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#c9fbff" stop-opacity="0"/><stop offset=".5" stop-color="#c9fbff" stop-opacity=".55"/><stop offset="1" stop-color="#c9fbff" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="hex" width="28" height="48.5" patternUnits="userSpaceOnUse">
+          <path d="M14 0 L28 8 L28 24 L14 32 L0 24 L0 8 Z M14 32 L14 48.5" fill="none" stroke="#5ee7ff" stroke-width=".8"/>
+        </pattern>
+        <filter id="lueur" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="lueurForte" x="-80%" y="-200%" width="260%" height="500%">
+          <feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <path id="formeTete" d="M400 150 C 522 150 602 236 605 360 C 608 446 596 522 568 588 C 540 652 482 706 400 714 C 318 706 260 652 232 588 C 204 522 192 446 195 360 C 198 236 278 150 400 150 Z"/>
+        <clipPath id="clipTete"><use href="#formeTete"/></clipPath>
+        <path id="formeVisiere" d="M214 372 C 300 338 500 338 586 372 L 576 456 C 500 482 300 482 224 456 Z"/>
+        <clipPath id="clipVisiere"><use href="#formeVisiere"/></clipPath>
+        <clipPath id="moitieHaut"><rect x="0" y="0" width="800" height="252"/></clipPath>
+        <clipPath id="moitieBas"><rect x="0" y="252" width="800" height="200"/></clipPath>
+      </defs>
+
+      <!-- cercle de projection derrière la tête -->
+      <g opacity=".9">
+        <path id="halo" fill="none" stroke="url(#anneau)" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="400" cy="430" r="372" fill="none" stroke="#5ee7ff" stroke-opacity=".10" stroke-width="1.5"/>
+        <g class="tourne"><circle cx="400" cy="430" r="350" fill="none" stroke="#5ee7ff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="2 14"/></g>
+        <g class="tourne inverse"><circle cx="400" cy="430" r="326" fill="none" stroke="url(#or)" stroke-opacity=".55" stroke-width="3" stroke-dasharray="160 60 40 120 260 90"/></g>
+        <g class="tourne"><circle cx="400" cy="430" r="300" fill="none" stroke="#5ee7ff" stroke-opacity=".18" stroke-width="10" stroke-dasharray="1 9"/></g>
+      </g>
+
+      <!-- anneau de la couronne : moitié arrière -->
+      <g clip-path="url(#moitieHaut)">
+        <ellipse cx="400" cy="252" rx="272" ry="44" fill="none" stroke="url(#anneau)" stroke-width="3"/>
+      </g>
+
+      <!-- buste -->
+      <g id="buste">
+        <path d="M400 800 C 330 800 252 812 182 846 C 112 880 66 932 46 1000 L 754 1000 C 734 932 688 880 618 846 C 548 812 470 800 400 800 Z" fill="url(#armure)"/>
+        <path d="M182 846 C 232 828 274 830 306 852 L 266 1000 L 46 1000 C 66 932 112 880 182 846 Z" fill="#141c2b" stroke="url(#or)" stroke-width="2" stroke-opacity=".8"/>
+        <path d="M618 846 C 568 828 526 830 494 852 L 534 1000 L 754 1000 C 734 932 688 880 618 846 Z" fill="#141c2b" stroke="url(#or)" stroke-width="2" stroke-opacity=".8"/>
+        <path d="M300 820 L 400 880 L 500 820" fill="none" stroke="url(#or)" stroke-width="3" filter="url(#lueur)"/>
+        <path d="M196 880 C 230 866 262 866 290 880" fill="none" stroke="#5ee7ff" stroke-width="2" stroke-opacity=".7" filter="url(#lueur)"/>
+        <path d="M604 880 C 570 866 538 866 510 880" fill="none" stroke="#5ee7ff" stroke-width="2" stroke-opacity=".7" filter="url(#lueur)"/>
+        <g transform="translate(400 945)">
+          <path d="M0 -44 L38 -22 L38 22 L0 44 L-38 22 L-38 -22 Z" fill="#070b14" stroke="url(#or)" stroke-width="2.5" filter="url(#lueur)"/>
+          <image href="/logos/abmcy-site-afrique.svg" x="-22" y="-24" width="44" height="48"/>
+        </g>
+      </g>
+
+      <!-- cou -->
+      <g>
+        <path d="M336 700 L 464 700 L 457 728 L 343 728 Z" fill="#131a28" stroke="#e0b75c" stroke-opacity=".5" stroke-width="1.5"/>
+        <path d="M330 734 L 470 734 L 462 762 L 338 762 Z" fill="#0f1522" stroke="#e0b75c" stroke-opacity=".45" stroke-width="1.5"/>
+        <path d="M322 768 L 478 768 L 470 798 L 330 798 Z" fill="#0c111c" stroke="#e0b75c" stroke-opacity=".4" stroke-width="1.5"/>
+        <line x1="400" y1="702" x2="400" y2="800" stroke="#5ee7ff" stroke-width="3" filter="url(#lueur)" id="noyau"/>
+      </g>
+
+      <g id="tete">
+        <!-- modules des oreilles -->
+        <g transform="translate(190 430)">
+          <circle r="42" fill="#0a0f19" stroke="url(#or)" stroke-width="3"/>
+          <g class="tourne vite"><circle r="28" fill="none" stroke="#5ee7ff" stroke-width="2.5" stroke-dasharray="20 10"/></g>
+          <circle class="coeur" r="10" fill="#c9fbff" filter="url(#lueur)"/>
+        </g>
+        <g transform="translate(610 430)">
+          <circle r="42" fill="#0a0f19" stroke="url(#or)" stroke-width="3"/>
+          <g class="tourne vite inverse"><circle r="28" fill="none" stroke="#5ee7ff" stroke-width="2.5" stroke-dasharray="20 10"/></g>
+          <circle class="coeur" r="10" fill="#c9fbff" filter="url(#lueur)"/>
+        </g>
+
+        <!-- coque -->
+        <use href="#formeTete" fill="url(#coque)"/>
+        <rect x="190" y="140" width="420" height="580" fill="url(#hex)" opacity=".07" clip-path="url(#clipTete)"/>
+        <ellipse cx="340" cy="270" rx="120" ry="70" fill="url(#reflet)" transform="rotate(-24 340 270)" clip-path="url(#clipTete)"/>
+        <use href="#formeTete" fill="none" stroke="url(#lisere)" stroke-width="4" filter="url(#lueur)"/>
+
+        <!-- jointures et circuits -->
+        <g fill="none" stroke-linecap="round">
+          <path d="M262 304 C 322 270 478 270 538 304" stroke="#5ee7ff" stroke-opacity=".28" stroke-width="1.5"/>
+          <path d="M400 178 L 400 318" stroke="url(#or)" stroke-width="2" stroke-opacity=".8"/>
+          <path d="M250 478 C 268 548 300 606 344 646" stroke="#5ee7ff" stroke-opacity=".22" stroke-width="1.5"/>
+          <path d="M550 478 C 532 548 500 606 456 646" stroke="#5ee7ff" stroke-opacity=".22" stroke-width="1.5"/>
+          <path d="M348 672 C 380 686 420 686 452 672" stroke="#e0b75c" stroke-opacity=".5" stroke-width="1.5"/>
+          <path d="M230 330 L 262 330 L 278 314" stroke="#e0b75c" stroke-opacity=".7" stroke-width="1.6"/>
+          <path d="M570 330 L 538 330 L 522 314" stroke="#e0b75c" stroke-opacity=".7" stroke-width="1.6"/>
+          <path d="M262 520 L 290 548 L 290 580" stroke="#5ee7ff" stroke-opacity=".45" stroke-width="1.4"/>
+          <path d="M538 520 L 510 548 L 510 580" stroke="#5ee7ff" stroke-opacity=".45" stroke-width="1.4"/>
+        </g>
+        <g fill="#fbe7a6" filter="url(#lueur)"><circle cx="278" cy="314" r="3.5"/><circle cx="522" cy="314" r="3.5"/></g>
+        <g fill="#5ee7ff" filter="url(#lueur)"><circle cx="290" cy="580" r="3"/><circle cx="510" cy="580" r="3"/></g>
+        <!-- emblème du front -->
+        <path d="M400 214 L 414 236 L 400 258 L 386 236 Z" fill="url(#or)" filter="url(#lueur)"/>
+
+        <!-- visière et yeux -->
+        <use href="#formeVisiere" fill="url(#visiere)" stroke="#5ee7ff" stroke-opacity=".55" stroke-width="1.6"/>
+        <g clip-path="url(#clipVisiere)">
+          <rect id="balayage" x="300" y="330" width="120" height="160" fill="url(#balai)" opacity=".5"/>
+        </g>
+        <g id="yeux" filter="url(#lueurForte)">
+          <rect id="oeilG" x="294" y="398" width="76" height="26" rx="13" fill="url(#oeil)"/>
+          <rect id="oeilD" x="430" y="398" width="76" height="26" rx="13" fill="url(#oeil)"/>
+          <path id="joieG" d="M296 420 Q 332 388 368 420" fill="none" stroke="#c9fbff" stroke-width="10" stroke-linecap="round" opacity="0"/>
+          <path id="joieD" d="M432 420 Q 468 388 504 420" fill="none" stroke="#c9fbff" stroke-width="10" stroke-linecap="round" opacity="0"/>
+          <path id="coeurG" d="M332 442 C 284 408 306 376 332 398 C 358 376 380 408 332 442 Z" fill="#ff5c86" opacity="0"/>
+          <path id="coeurD" d="M468 442 C 420 408 442 376 468 398 C 494 376 516 408 468 442 Z" fill="#ff5c86" opacity="0"/>
+        </g>
+
+        <!-- bouche : barres de lumière qui suivent la voix -->
+        <path d="M330 596 Q 400 612 470 596" fill="none" stroke="#5ee7ff" stroke-opacity=".18" stroke-width="2"/>
+        <g id="bouche" filter="url(#lueur)"></g>
+      </g>
+
+      <!-- anneau de la couronne : moitié avant, et un point de lumière qui tourne -->
+      <g clip-path="url(#moitieBas)">
+        <ellipse cx="400" cy="252" rx="272" ry="44" fill="none" stroke="url(#anneau)" stroke-width="3" filter="url(#lueur)"/>
+      </g>
+      <circle id="satellite" r="6" fill="#fbe7a6" filter="url(#lueurForte)"/>
+    </svg>
+  </div>
+
+  <div id="plaque"><b>MOUN'S</b><span id="role">IA du direct · MAHU</span><em>Accueillis <strong id="compteur">0</strong></em>
+    <div id="contact" class="chanfrein"><small>WHATSAPP</small><strong></strong></div></div>
+
+  <div id="accueils"></div>
+  <div id="paroles" class="vide chanfrein" data-nom="Moun's"></div>
+  <div id="actions" aria-hidden="true"><span><b>♥</b>Tapotez</span><span><b>+</b>Suivez</span><span><b>↗</b>Partagez</span></div>
+
+  <aside id="produit" class="chanfrein">
+    <div class="photo" id="p-photo"></div>
+    <div class="tete"><img id="p-logo" src="/logos/abmcy-site-afrique.svg" alt=""></div>
+    <small id="p-pour">À découvrir</small>
+    <h2 id="p-nom"></h2>
+    <div class="prix" id="p-prix"></div>
+    <div class="plus" id="p-plus"></div>
+    <ul id="p-points"></ul>
+    <div class="bas"><img id="p-qr" alt="QR code"><p>Scanne ou va sur<b id="p-lien"></b></p></div>
+  </aside>
+
+  <div id="question" class="chanfrein"><span class="hex"></span><div><small><b></b><i></i></small><p></p></div></div>
+  <aside id="jeu" class="chanfrein"><header><span></span><b></b></header><h2></h2><div class="liste"></div><footer></footer></aside>
+  <canvas id="effets" width="1080" height="1920"></canvas>
+  <div id="merci"></div>
+
+  <div id="son"><span>Cliquer pour activer le son<br><small style="font-size:26px;opacity:.7">(dans OBS, il s'active tout seul)</small></span></div>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const scene = $("#scene");
+let ws, audioCtx, analyseur, tps, freq, enCours = null, finProduit = 0, geste = "neutre", finGeste = 0;
+const lecteur = new Audio();
+window.moun = { lecteur, niveau };                    // pour Moun's en 3D (page/avatar3d.js)
+
+/* ---------- son ---------- */
+function preparerSon() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = audioCtx.createMediaElementSource(lecteur);
+  analyseur = audioCtx.createAnalyser();
+  analyseur.fftSize = 512; analyseur.smoothingTimeConstant = .55;
+  tps = new Float32Array(analyseur.fftSize); freq = new Uint8Array(analyseur.frequencyBinCount);
+  src.connect(analyseur); analyseur.connect(audioCtx.destination);
+  if (audioCtx.state === "suspended") void 0;
+}
+$("#son").addEventListener("click", () => { audioCtx.resume(); $("#son").style.display = "none"; });
+function niveau() {
+  if (!analyseur || lecteur.paused) return 0;
+  analyseur.getFloatTimeDomainData(tps);
+  let s = 0; for (const v of tps) s += v * v;
+  return Math.sqrt(s / tps.length);
+}
+
+/* ---------- bouche : 13 barres de lumière ---------- */
+const NB = 13, barres = [];
+for (let i = 0; i < NB; i++) {
+  const r = document.createElementNS(NS, "rect");
+  r.setAttribute("width", 7); r.setAttribute("rx", 3.5); r.setAttribute("fill", "url(#barres)");
+  $("#bouche").append(r); barres.push({ el: r, h: 4 });
+}
+function bouche(ouv, sourire) {
+  const parle = analyseur && !lecteur.paused;
+  if (parle) analyseur.getByteFrequencyData(freq);
+  for (let i = 0; i < NB; i++) {
+    const d = Math.abs(i - (NB - 1) / 2);
+    const bande = parle ? freq[2 + Math.round(d * 2.2)] / 255 : 0;
+    const cible = 4 + ouv * (38 - d * 3.6) * (.45 + bande * .9);
+    barres[i].h += (cible - barres[i].h) * .5;
+    const x = 400 + (i - (NB - 1) / 2) * 12 - 3.5;
+    const courbe = sourire * (d * d) * -.55;                     // les coins remontent quand il sourit
+    barres[i].el.setAttribute("x", x.toFixed(1));
+    barres[i].el.setAttribute("y", (598 + courbe - barres[i].h / 2).toFixed(1));
+    barres[i].el.setAttribute("height", barres[i].h.toFixed(1));
+    barres[i].el.setAttribute("opacity", (.55 + ouv * .45 - d * .025).toFixed(2));
+  }
+}
+
+/* ---------- vie de l'avatar ---------- */
+let ouverture = 0, prochainClin = 2500, clin = 0, regard = [0, 0], cibleRegard = [0, 0], prochainRegard = 0, joie = 0, amour = 0;
+function vivre(t) {
+  const n = niveau();
+  const cible = Math.min(1, Math.max(0, (n - .01) * 9));
+  ouverture += (cible - ouverture) * (cible > ouverture ? .55 : .25);
+  if (performance.now() > finGeste) geste = "neutre";
+  const heureux = geste === "sourire" || geste === "enthousiaste" || geste === "coeur";
+  amour += ((geste === "coeur" ? 1 : 0) - amour) * .12;
+  joie += ((heureux && geste !== "coeur" && ouverture < .35 ? 1 : 0) - joie) * .08;       // yeux en arc quand il sourit sans parler
+  bouche(ouverture, heureux ? 1 : geste === "reflechir" ? -.4 : .45);
+
+  if (t > prochainClin) { clin = 1; prochainClin = t + 2400 + Math.random() * 4000; }
+  clin = Math.max(0, clin - .13);
+  const ferme = clin > 0 ? Math.sin(clin * Math.PI) : 0;
+  if (t > prochainRegard) { cibleRegard = [(Math.random() - .5) * 14, (Math.random() - .5) * 5]; prochainRegard = t + 900 + Math.random() * 2600; }
+  const cr = scene.classList.contains("avec-jeu") ? [13, -2] : geste === "reflechir" ? [10, -8] : active ? [0, -7] : cibleRegard;   // elle regarde ce qu'elle montre
+  regard = regard.map((v, i) => v + (cr[i] - v) * .09);
+  const h = Math.max(2, (geste === "reflechir" ? 18 : 26) * (1 - ferme * .92) * (1 - joie * .9) * (1 - amour * .95));
+  for (const [id, x0] of [["#oeilG", 294], ["#oeilD", 430]]) {
+    const o = $(id);
+    o.setAttribute("x", (x0 + regard[0]).toFixed(1)); o.setAttribute("height", h.toFixed(1));
+    o.setAttribute("y", (411 + regard[1] - h / 2).toFixed(1)); o.setAttribute("rx", Math.max(1, h / 2).toFixed(1));
+  }
+  $("#joieG").setAttribute("opacity", joie.toFixed(2)); $("#joieD").setAttribute("opacity", joie.toFixed(2));
+  $("#coeurG").setAttribute("opacity", amour.toFixed(2)); $("#coeurD").setAttribute("opacity", amour.toFixed(2));
+
+  // modules et noyau : la lumière pulse avec la voix
+  document.querySelectorAll(".coeur").forEach(c => c.setAttribute("r", (9 + ouverture * 7).toFixed(1)));
+  $("#noyau").setAttribute("stroke-opacity", (.5 + ouverture * .5).toFixed(2));
+
+  // la couronne : un point de lumière fait le tour (et passe derrière la tête)
+  const a = t / 1300, sat = $("#satellite");
+  sat.setAttribute("cx", (400 + Math.cos(a) * 272).toFixed(1)); sat.setAttribute("cy", (252 + Math.sin(a) * 44).toFixed(1));
+  sat.setAttribute("opacity", Math.sin(a) > -.2 ? 1 : .25);
+
+  // flottement et inclinaison
+  const ampl = geste === "enthousiaste" ? 2 : 1;
+  const rot = Math.sin(t / 2100) * 1.4 + Math.sin(t / 650) * ouverture * 1.2 * ampl;
+  const dy = Math.sin(t / 2400) * 6;
+  $("#tete").setAttribute("transform", `translate(0 ${(dy - ouverture * 3 * ampl).toFixed(1)}) rotate(${rot.toFixed(2)} 400 700)`);
+  $("#buste").setAttribute("transform", `translate(0 ${(dy * .45).toFixed(1)})`);
+
+  if (enCours && enCours.mots && !lecteur.paused) {
+    const tc = lecteur.currentTime;
+    let ici = 0;
+    enCours.spans.forEach((s, i) => { const [, d0, d1] = enCours.mots[i] || [0, 1e9, 1e9]; s.className = tc >= d1 ? "dit" : tc >= d0 ? "maintenant" : "";
+      if (tc >= d0) ici = i; });
+    const p = enCours.spans[ici].dataset.p;
+    enCours.spans.forEach(s => { s.hidden = s.dataset.p !== p; });
+  }
+  if (finProduit && performance.now() > finProduit) { scene.classList.remove("avec-produit"); finProduit = 0; }
+}
+
+/* ---------- fond : faisceaux, sol en grille, particules ---------- */
+const cv = $("#fond"), g = cv.getContext("2d");
+const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const grains = Array.from({ length: 90 }, () => ({ x: Math.random() * 1080, y: Math.random() * 1920, r: .5 + Math.random() * 2,
+  v: .2 + Math.random() * .6, a: .2 + Math.random() * .5, p: Math.random() * 6, or: Math.random() < .45 }));
+function fond(t) {
+  g.clearRect(0, 0, 1080, 1920);
+  for (const [x, l, o] of [[540, 520, .07], [330, 160, .045], [750, 160, .045]]) {
+    const gr = g.createLinearGradient(0, 300, 0, 1500);
+    gr.addColorStop(0, "rgba(94,231,255,0)"); gr.addColorStop(.5, `rgba(94,231,255,${(o * (1 + .25 * Math.sin(t / 1800 + x))).toFixed(3)})`); gr.addColorStop(1, "rgba(94,231,255,0)");
+    g.fillStyle = gr; g.fillRect(x - l / 2, 300, l, 1200);
+  }
+  const hz = 1420, fuite = 540;
+  g.save(); g.globalAlpha = .55; g.lineWidth = 1.2;
+  for (let i = -14; i <= 14; i++) {
+    g.strokeStyle = `rgba(94,231,255,${(.16 - Math.abs(i) * .008).toFixed(3)})`;
+    g.beginPath(); g.moveTo(fuite + i * 14, hz); g.lineTo(fuite + i * 150, 1920); g.stroke();
+  }
+  const dec = calme ? 0 : (t / 60) % 60;
+  for (let k = 0; k < 14; k++) {
+    const z = (k * 60 + dec) / 840, y = hz + Math.pow(z, 2.2) * 500;
+    g.strokeStyle = `rgba(94,231,255,${(.05 + z * .16).toFixed(3)})`; g.beginPath(); g.moveTo(0, y); g.lineTo(1080, y); g.stroke();
+  }
+  const hzg = g.createLinearGradient(0, hz - 30, 0, hz + 30);
+  hzg.addColorStop(0, "rgba(212,166,74,0)"); hzg.addColorStop(.5, "rgba(212,166,74,.35)"); hzg.addColorStop(1, "rgba(212,166,74,0)");
+  g.fillStyle = hzg; g.fillRect(0, hz - 30, 1080, 60);
+  g.restore();
+  for (const p of grains) {
+    if (!calme) { p.y -= p.v; p.x += Math.sin(t / 2200 + p.p) * .3; if (p.y < -10) { p.y = 1930; p.x = Math.random() * 1080; } }
+    g.globalAlpha = p.a * (.55 + .45 * Math.sin(t / 800 + p.p));
+    g.fillStyle = p.or ? "#e0b75c" : "#5ee7ff";
+    g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+
+/* ---------- question du public : affichée dès qu'elle arrive, puis « te répond » ---------- */
+const file = [];                                       // questions en attente
+let active = null, minuteurQ = 0;
+function afficherQuestion(q, repond) {
+  const el = $("#question");
+  active = q; el.classList.toggle("reflechit", !repond);
+  el.querySelector(".hex").textContent = (q.prenom || "?").trim().charAt(0).toUpperCase();
+  el.querySelector("b").textContent = `${q.prenom || "Quelqu'un"} ${q.causerie ? "dit" : "demande"}`;
+  el.querySelector("i").textContent = repond ? "Je te réponds" : "Je réfléchis…";
+  el.querySelector("p").textContent = q.texte || "";
+  scene.classList.add("avec-question");
+  clearTimeout(minuteurQ);
+  if (!repond) { geste = "reflechir"; finGeste = performance.now() + 20000; minuteurQ = setTimeout(questionFinie, 45000); }
+}
+function questionFinie() {
+  clearTimeout(minuteurQ); active = null;
+  while (file.length && Date.now() - file[0].h > 170000) file.shift();
+  if (file.length) afficherQuestion(file.shift(), false); else scene.classList.remove("avec-question");
+}
+function nouvelleQuestion(m) {
+  const q = { prenom: m.prenom, texte: m.texte, h: Date.now() };
+  if (!active) afficherQuestion(q, false); else if (file.length < 6) file.push(q);
+}
+function questionEnReponse(m) {
+  const i = file.findIndex(q => q.prenom === m.public.prenom && q.texte === m.public.texte);
+  if (active && !active.repond && !(active.prenom === m.public.prenom && active.texte === m.public.texte)) file.unshift(active);
+  if (i >= 0) file.splice(file.findIndex(q => q.prenom === m.public.prenom && q.texte === m.public.texte), 1);
+  afficherQuestion({ ...m.public, repond: true, causerie: m.situation === "causerie", h: Date.now() }, true);
+}
+
+/* ---------- quiz et votes ---------- */
+let finJeu = 0;
+function ouvrirJeu(j) {
+  const el = $("#jeu");
+  scene.classList.remove("avec-produit"); finProduit = 0;
+  el.querySelector("header span").textContent = j.sorte === "quiz" ? "Quiz" : "À vous de voter";
+  el.querySelector("h2").textContent = j.question;
+  el.querySelector(".liste").replaceChildren(...j.choix.map((c, i) => {
+    const l = document.createElement("div"); l.className = "choix"; l.innerHTML = "<i></i><b></b><span></span><em></em>";
+    l.querySelector("b").textContent = i + 1; l.querySelector("span").textContent = c; return l;
+  }));
+  el.querySelector("footer").textContent = "Écris 1, 2 ou 3 dans le chat";
+  finJeu = performance.now() + j.duree * 1000;
+  scene.classList.add("avec-jeu");
+}
+function votes(comptes) {
+  const total = comptes.reduce((a, b) => a + b, 0);
+  document.querySelectorAll("#jeu .choix").forEach((l, i) => {
+    const part = total ? comptes[i] / total : 0;
+    l.querySelector("i").style.transform = `scaleX(${part.toFixed(3)})`;
+    l.querySelector("em").textContent = total ? Math.round(part * 100) + " %" : "";
+  });
+  return total;
+}
+function resultatJeu(r) {
+  if (!scene.classList.contains("avec-jeu")) ouvrirJeu({ ...r, duree: 0 });
+  finJeu = 0; $("#jeu header b").textContent = "";
+  const total = votes(r.comptes), max = Math.max(...r.comptes);
+  document.querySelectorAll("#jeu .choix").forEach((l, i) => {
+    const bon = r.sorte === "quiz" ? i === r.bonne : total > 0 && r.comptes[i] === max;
+    l.classList.add(bon ? "gagne" : "perd");
+  });
+  const pied = $("#jeu footer");
+  pied.textContent = total ? `${total} vote${total > 1 ? "s" : ""}` : "Personne n'a osé !";
+  if (r.sorte === "quiz" && r.podium && r.podium.length) {
+    pied.textContent += " · Classement du direct";
+    const ol = document.createElement("ol");
+    ol.append(...r.podium.slice(0, 3).map(([n, pts], i) => {
+      const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
+      a.textContent = `${i + 1}. ${n}`; b.textContent = `${pts} pt${pts > 1 ? "s" : ""}`; li.append(a, b); return li;
+    }));
+    pied.append(ol);
+  }
+  if (total) gerbe(780, 760, 46, "eclat");
+}
+const fermerJeu = () => { scene.classList.remove("avec-jeu"); finJeu = 0; };
+
+/* ---------- réactions : cœurs et éclats ---------- */
+const ce = $("#effets").getContext("2d"), eclats = [];
+let effetsSales = false;
+function gerbe(x, y, n, sorte) {
+  if (calme) return;
+  for (let i = 0; i < n && eclats.length < 160; i++) {
+    const a = Math.random() * 6.283, v = 4 + Math.random() * 13;
+    eclats.push(sorte === "coeur"
+      ? { c: 1, x: x + (Math.random() - .5) * 260, y: y + Math.random() * 120, vx: (Math.random() - .5) * 3, vy: -6 - Math.random() * 7, g: 0, r: 13 + Math.random() * 20, vie: 1, d: .012, k: ["#ff3b6b", "#ff7a9c", "#fbe7a6"][i % 3] }
+      : { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 5, g: .5, r: 5 + Math.random() * 8, vie: 1, d: .018, k: ["#fbe7a6", "#5ee7ff", "#e0b75c", "#c9fbff"][i % 4] });
+  }
+}
+function effets(k = 1) {                               // k = retard sur 30 images/s : même durée sur un PC lent
+  if (!eclats.length && !effetsSales) return;
+  ce.clearRect(0, 0, 1080, 1920); effetsSales = eclats.length > 0;
+  for (let i = eclats.length - 1; i >= 0; i--) {
+    const p = eclats[i];
+    p.x += p.vx * k; p.y += p.vy * k; p.vy += p.g * k; p.vie -= p.d * k;
+    if (p.vie <= 0) { eclats.splice(i, 1); continue; }
+    ce.globalAlpha = Math.min(1, p.vie * 2); ce.fillStyle = p.k; ce.beginPath();
+    if (p.c) {
+      const r = p.r, x = p.x + Math.sin(p.y / 60) * 14, y = p.y;
+      ce.moveTo(x, y + r); ce.bezierCurveTo(x - r * 1.9, y - r * .2, x - r * .9, y - r * 1.4, x, y - r * .4);
+      ce.bezierCurveTo(x + r * .9, y - r * 1.4, x + r * 1.9, y - r * .2, x, y + r);
+    } else { ce.moveTo(p.x, p.y - p.r); ce.lineTo(p.x + p.r * .6, p.y); ce.lineTo(p.x, p.y + p.r); ce.lineTo(p.x - p.r * .6, p.y); }
+    ce.fill();
+  }
+  ce.globalAlpha = 1;
+}
+function reagir(m) {
+  if (m.sorte === "jaime") return gerbe(860, 1240, Math.min(14, Math.max(2, m.nb || 3)), "coeur");
+  gerbe(500, 1000, 30, "coeur"); gerbe(500, 860, 50, "eclat");
+  if (!enCours || lecteur.paused) { geste = "coeur"; finGeste = performance.now() + 3500; }
+  const el = $("#merci");
+  el.textContent = `${m.prenom} ${{ cadeau: "offre un cadeau !", abonne: "s'abonne !", partage: "partage le direct !" }[m.sorte] || ""}`;
+  el.classList.remove("va"); void el.offsetWidth; el.classList.add("va");
+}
+
+/* ---------- halo : la voix dessine une onde autour de la tête ---------- */
+const NH = 72, onde = new Float32Array(NH);
+function halo(t) {
+  const parle = analyseur && !lecteur.paused;
+  let d = ""; const pts = [];
+  for (let i = 0; i < NH; i++) {
+    const s = Math.abs(i - NH / 2) / (NH / 2);                        // symétrique, le grave en bas
+    const v = parle ? freq[2 + Math.round((1 - s) * 60)] / 255 : 0;
+    onde[i] += (v * 62 - onde[i]) * .4;
+    const r = 384 + onde[i] + Math.sin(t / 700 + i * .7) * 4, a = i / NH * 6.2832 - 1.5708;
+    pts.push([400 + Math.cos(a) * r, 430 + Math.sin(a) * r]);
+  }
+  for (let i = 0; i <= NH; i++) {                                     // courbe douce : on passe par les milieux
+    const p = pts[i % NH], q = pts[(i + 1) % NH], x = ((p[0] + q[0]) / 2).toFixed(1), y = ((p[1] + q[1]) / 2).toFixed(1);
+    d += i ? `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${x} ${y}` : `M${x} ${y}`;
+  }
+  $("#halo").setAttribute("d", d + "Z");
+}
+
+/* ---------- une seule boucle, 30 images par seconde : ménage le PC qui diffuse ---------- */
+let derniere = 0;
+function boucle(t) {
+  requestAnimationFrame(boucle);
+  if (t - derniere < 31) return;
+  const retard = Math.min(15, (t - derniere) / 33.3);
+  derniere = t;
+  vivre(t); fond(t); effets(retard);
+  if (!scene.classList.contains("trois-d")) halo(t);
+  if (finJeu) {
+    const s = Math.max(0, Math.ceil((finJeu - performance.now()) / 1000)), b = $("#jeu header b");
+    if (b.textContent !== String(s)) { b.textContent = s; b.classList.toggle("presse", s <= 5); }
+  }
+}
+const etiquettes = ["Sujet du direct", "Pose ta question, je te réponds"];
+setInterval(() => { etiquettes.reverse(); $(".sujet small").textContent = etiquettes[0]; }, 8000);
+
+/* ---------- messages du serveur ---------- */
+function accueillir(prenom, nb, etiquette = "BIENVENUE", note = false) {
+  const box = $("#accueils");
+  const el = document.createElement("div");
+  el.className = "accueil chanfrein" + (note ? " note" : "");
+  el.innerHTML = `<span class="hex"></span><span><small></small><b></b></span>`;
+  el.querySelector("small").textContent = etiquette;
+  el.querySelector(".hex").textContent = prenom.trim().charAt(0).toUpperCase();
+  el.querySelector("b").textContent = prenom;
+  box.prepend(el);
+  while (box.children.length > 4) box.lastChild.remove();
+  setTimeout(() => { el.classList.add("sort"); setTimeout(() => el.remove(), 500); }, 6500);
+  if (nb) $("#compteur").textContent = nb;
+}
+
+function montrerProduit(p, duree) {
+  const nb = t => (t || "").replace(/(\d) (\d{3})/g, "$1\u202f$2");         // « 25 000 » ne se coupe jamais en deux lignes
+  $("#p-nom").textContent = p.nom;
+  $("#p-prix").textContent = nb(p.prix);
+  $("#p-plus").textContent = nb(p.en_plus);
+  $("#p-points").replaceChildren(...(p.points || []).slice(0, p.image ? 1 : 2).map(t => Object.assign(document.createElement("li"), { textContent: nb(t) })));
+  $("#produit .tete").hidden = !!p.image;                                  // la photo porte déjà la marque
+  const ph = $("#p-photo");
+  ph.style.backgroundImage = p.image ? `url("${p.image}")` : ""; ph.classList.toggle("visible", !!p.image);
+  $("#p-logo").src = p.logo || "/logos/abmcy-site-afrique.svg";
+  $("#p-pour").textContent = p.pour || "À découvrir";
+  if (p.qr) $("#p-qr").src = p.qr;
+  $("#p-lien").textContent = (p.lien || "").replace(/^https?:\/\//, "");
+  scene.classList.add("avec-produit");
+  finProduit = performance.now() + Math.max(14000, duree * 1000 + 6000);
+}
+
+function parler(m) {
+  const box = $("#paroles");
+  const mots = m.mots && m.mots.length ? m.mots : null;
+  box.replaceChildren();
+  let phrase = 0;
+  const spans = (mots ? mots.map(x => x[0]) : m.texte.split(/\s+/)).map(w => {
+    const s = document.createElement("span"); s.textContent = w + " "; if (!mots) s.className = "dit";
+    s.dataset.p = phrase; if (/[.!?…]$/.test(w)) phrase++;          // une phrase à la fois à l'écran
+    return s;
+  });
+  if (mots) spans.forEach(s => { s.hidden = s.dataset.p !== "0"; });
+  box.append(...spans); box.classList.remove("vide");
+  enCours = { id: m.id, mots, spans };
+  window.dispatchEvent(new CustomEvent("moun-parle", { detail: m }));
+  geste = m.geste || "neutre"; finGeste = performance.now() + (m.duree || 4) * 1000 + 1500;
+  if (m.public) questionEnReponse(m);
+  if (m.jeu) ouvrirJeu(m.jeu);
+  if (m.resultat) resultatJeu(m.resultat);
+  if (m.produit && !scene.classList.contains("avec-jeu")) montrerProduit(m.produit, m.duree || 6);
+  const dure = ((m.duree || 4) + .8) * 1000;
+  if (["numero", "comment_ca_marche"].includes(m.situation) || (m.numero && m.texte.includes(m.numero))) {
+    const c = $("#contact"); c.classList.add("appel"); clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove("appel"), dure);
+  }
+  const act = $("#actions");
+  act.classList.toggle("visible", m.situation === "engagement" || /tapot|partag|suivez|likez|abonnez/i.test(m.texte));
+  clearTimeout(act._t); act._t = setTimeout(() => act.classList.remove("visible"), dure);
+  const fini = () => {
+    if (!enCours || enCours.id !== m.id) return;
+    if (m.public) { clearTimeout(minuteurQ); minuteurQ = setTimeout(questionFinie, 1500); }
+    if (m.resultat) setTimeout(fermerJeu, 3500);
+    window.dispatchEvent(new CustomEvent("moun-fini", { detail: m.id }));
+    ws && ws.readyState === 1 && ws.send(JSON.stringify({ type: "fini", id: m.id }));
+    setTimeout(() => { if (enCours && enCours.id === m.id) box.classList.add("vide"); }, 1800);
+  };
+  if (m.audio) {
+    lecteur.src = m.audio; lecteur.onended = fini;
+    lecteur.onerror = () => setTimeout(fini, (m.duree || 3) * 1000);
+    lecteur.play().catch(() => { void 0; setTimeout(fini, (m.duree || 3) * 1000); });
+  } else setTimeout(fini, (m.duree || 3) * 1000);
+}
+
+function connecter() {
+  const k = new URLSearchParams(location.search).get("k");
+  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?role=scene${k ? "&k=" + encodeURIComponent(k) : ""}`);
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === "etat") {
+      $("#sujet").textContent = m.theme; $("#marque").textContent = (m.marque && m.marque.nom) || "ABMCY";
+      if (m.marque && m.marque.logo) { $("#marque-logo").src = m.marque.logo; $("#marque-logo").classList.add("mot"); $("#marque").hidden = true; }
+      const nom = m.avatar_affiche || m.avatar || "Moun's";
+      $("#plaque b").textContent = nom.toUpperCase(); $("#paroles").dataset.nom = nom;
+      if (m.avatar_role) $("#role").textContent = m.avatar_role;
+      $("#compteur").textContent = m.accueillis || 0;
+      if (m.marque && m.marque.whatsapp) { $("#contact").style.display = "block"; $("#contact strong").textContent = m.marque.whatsapp; }
+    } else if (m.type === "theme") {
+      const h = $("#sujet"); h.classList.add("change");
+      setTimeout(() => { h.textContent = m.theme; h.classList.remove("change"); }, 450);
+    } else if (m.type === "arrivee") accueillir(m.prenom, m.nb);
+    else if (m.type === "note") accueillir(m.prenom || "Merci !", null,
+      { question: "QUESTION NOTÉE", conseil: "MERCI DU CONSEIL", numero: "CONTACT NOTÉ" }[m.sorte] || "NOTÉ", true);
+    else if (m.type === "question") nouvelleQuestion(m);
+    else if (m.type === "votes") votes(m.comptes);
+    else if (m.type === "jeu_annule") fermerJeu();
+    else if (m.type === "reaction") reagir(m);
+    else if (m.type === "parle") parler(m);
+  };
+  ws.onclose = () => setTimeout(connecter, 1500);
+}
+
+preparerSon();
+// démonstration : la page donne les messages à la place du serveur
+$("#son").remove();
+window.demo = m => { if (audioCtx.state === "suspended") audioCtx.resume();
+  if (m.type === "parle") { lecteur.pause(); if (!m.public && active) questionFinie(); if (!m.jeu && !m.resultat) fermerJeu(); parler(m); }
+  else if (m.type === "votes") votes(m.comptes); };
+$("#marque-logo").src = "/logos/mahu-logo-blanc.png"; $("#marque-logo").classList.add("mot"); $("#marque").hidden = true;
+$("#plaque em").hidden = true; $("#plaque em").style.display = "none";
+$("#sujet").textContent = "Un avatar qui répond en direct"; $(".pastille.direct").lastChild.textContent = "Démo";
+parent.postMessage("scene-prete", location.origin);
+requestAnimationFrame(boucle);
+</script>
+</body>
+</html>

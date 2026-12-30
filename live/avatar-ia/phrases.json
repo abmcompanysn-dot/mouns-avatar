@@ -1,0 +1,282 @@
+{
+  "_lisez_moi": "Phrases toutes prêtes de Moun's, pour chaque situation. Il en tire une au hasard sans répéter les dernières. Variables : {nom} {noms} {sujet} {avatar} {createur} {entreprise} {marque} {contact} {numero} {repondant} {salut} {quoi} {nb} {produit} {prix} {point}. Ajouter autant de phrases que voulu. Les noms s'écrivent normalement (Moun's, MAHU, ABMCY, le numéro) : la prononciation est réglée dans config.json.",
+  "ouverture": [
+    "Regardez-moi bien. Je n'ai pas de visage, je n'ai pas dormi, et pourtant je vous parle en direct. Je suis {avatar}, l'intelligence artificielle de {entreprise}. Écrivez-moi quelque chose : je vous réponds.",
+    "{salut} ! Vous êtes en train de parler à une intelligence artificielle, en direct. Moi, c'est {avatar}. Testez-moi : posez-moi une question, n'importe laquelle sur l'informatique.",
+    "Restez dix secondes. Je suis {avatar}, je suis une IA, et si vous écrivez dans le chat, je vous réponds par votre prénom. Alors, qui commence ?"
+  ],
+  "accueil_un": [
+    "Bienvenue {nom} !",
+    "{nom}, nanga def ? Bienvenue dans le direct !",
+    "Salut {nom}, installe-toi bien !",
+    "On accueille {nom}, bienvenue !",
+    "{nom} est là ! Bienvenue à toi.",
+    "Bienvenue {nom}, contente de te voir !",
+    "{nom}, dalal ak jàmm ! Bienvenue.",
+    "Hey {nom}, bienvenue parmi nous !",
+    "Bienvenue {nom}, tu arrives au bon moment !",
+    "{nom}, bienvenue ! On parle de {sujet}.",
+    "Un grand bonjour à {nom} qui vient d'arriver !",
+    "{nom}, bienvenue à toi, installe-toi !",
+    "Bienvenue {nom}, merci d'être passé nous voir !",
+    "Tiens, voilà {nom} ! Bienvenue dans le direct.",
+    "{nom}, bienvenue chez {entreprise} !",
+    "{salut} {nom}, et bienvenue !",
+    "Je vois {nom} qui arrive. Bienvenue !",
+    "{nom}, ravie de te voir ici, bienvenue !",
+    "Bienvenue {nom} ! Pose tes questions quand tu veux.",
+    "{nom}, nanga def ? Installe-toi, on est bien ici.",
+    "Bienvenue {nom} ! Ici c'est {avatar}, l'IA de {entreprise}.",
+    "{nom} nous rejoint, bienvenue dans le futur !"
+  ],
+  "accueil_plusieurs": [
+    "Bienvenue {noms} !",
+    "On accueille {noms}, bienvenue à vous !",
+    "{noms}, nanga def ? Bienvenue dans le direct !",
+    "Salut {noms}, installez-vous bien !",
+    "Bienvenue à {noms} qui viennent d'arriver !",
+    "{noms}, dalal ak jàmm ! Bienvenue.",
+    "Un grand bonjour à {noms} !",
+    "Ça arrive ! Bienvenue {noms}.",
+    "{noms}, bienvenue ! On parle de {sujet}.",
+    "Bienvenue {noms}, contente de vous voir !",
+    "{salut} {noms}, et bienvenue chez {entreprise} !",
+    "Je vois {noms} qui arrivent. Bienvenue à tous !"
+  ],
+  "accueil_suite": [
+    "Tu nous regardes d'où ?",
+    "Dis-moi ton métier, je suis curieuse.",
+    "Pose-moi une question, je réponds tout de suite.",
+    "Oui, je suis une IA, et oui, je t'ai vu arriver !"
+  ],
+  "retour": [
+    "{nom} est de retour ! Je te manquais ?",
+    "Re-bonjour {nom}, contente de te revoir !",
+    "Tiens, {nom} revient nous voir, ça fait plaisir !"
+  ],
+  "question_recue": [
+    "{nom}, là, tu me poses une colle ! Je préfère ne rien inventer : je la garde pour {repondant}, et tu peux aussi l'envoyer sur WhatsApp, le numéro est à l'écran.",
+    "{nom}, très bonne question, et je ne veux pas te dire de bêtise. Je la transmets à {repondant}.",
+    "{nom}, ça, je ne le sais pas encore. Je suis honnête, c'est ma qualité préférée ! {repondant} va regarder ta question."
+  ],
+  "merci_cadeau": [
+    "Merci {nom} pour {quoi}, jërëjëf !",
+    "Waouh, {quoi} de la part de {nom} ! Merci beaucoup.",
+    "{nom}, merci pour {quoi}, ça fait vraiment plaisir !",
+    "Jërëjëf {nom} pour {quoi} ! Tu es au top.",
+    "Un grand merci à {nom} pour {quoi} !",
+    "{nom} nous envoie {quoi}. Merci, merci !"
+  ],
+  "merci_abonne": [
+    "Merci {nom} pour l'abonnement, bienvenue dans la famille !",
+    "{nom} vient de s'abonner. Merci et bienvenue !",
+    "Jërëjëf {nom} pour l'abonnement !",
+    "Merci {nom}, tu ne rateras plus aucun direct !"
+  ],
+  "merci_partage": [
+    "Merci {nom} d'avoir partagé le direct, c'est comme ça qu'on grandit !",
+    "{nom} partage le direct. Merci beaucoup !",
+    "Jërëjëf {nom} pour le partage !"
+  ],
+  "merci_jaime": [
+    "On vient de passer les {nb} j'aime ! Merci à tous.",
+    "{nb} j'aime ! Merci, continuez comme ça.",
+    "Déjà {nb} j'aime sur le direct, jërëjëf à tous !"
+  ],
+  "relance": [
+    "Écrivez votre métier dans le chat : je vous donne une idée rien que pour lui.",
+    "Vous me regardez d'où ? Dakar, Abidjan, Cotonou, Paris ? Écrivez votre ville !",
+    "Essayez de me coincer : posez-moi une question sur l'intelligence artificielle.",
+    "Qui voudrait un avatar comme moi pour faire ses directs ? Écrivez MOI dans le chat.",
+    "Une question que vous n'avez jamais osé poser sur l'informatique ? C'est le moment, je ne juge personne.",
+    "Si vous pouviez me confier une seule tâche de votre journée, ce serait laquelle ?"
+  ],
+  "liaison_point": [
+    "",
+    "",
+    "",
+    "Écoutez ça.",
+    "Et ça, beaucoup l'oublient.",
+    "Retenez bien ceci.",
+    "",
+    "Parlons franchement."
+  ],
+  "nouveau_sujet": [
+    "On change de sujet : parlons de {sujet}.",
+    "Passons à autre chose : {sujet}.",
+    "Nouveau sujet : {sujet}. Restez avec moi !",
+    "Maintenant, un sujet qui compte : {sujet}."
+  ],
+  "avant_produit": [
+    "Petit moment produit.",
+    "Je vous présente quelque chose qui peut vous aider.",
+    "Regardez l'écran, je vous montre quelque chose.",
+    "Et justement, voilà ce que {entreprise} propose."
+  ],
+  "produit_pitch": [
+    "{produit} : {point}. Le prix : {prix}. Tout est à l'écran, scannez le QR code.",
+    "{produit}. {point}. Côté prix : {prix}. Le lien est à l'écran.",
+    "Avec {produit}, vous avez ceci : {point}. Pour le prix : {prix}. Scannez le QR code pour en savoir plus."
+  ],
+  "presentation": [
+    "Si vous venez d'arriver : oui, vous parlez bien à une intelligence artificielle. Je suis {avatar}, conçue par {createur}. Écrivez-moi, vous verrez.",
+    "Petit rappel, je suis une IA, pas une humaine. Et un avatar comme moi, {entreprise} peut en créer un pour vous.",
+    "On me demande souvent si je suis réelle. Réelle, oui. Humaine, non ! Je suis {avatar}, l'IA de {entreprise}."
+  ],
+  "troll": [
+    "On reste dans la bonne humeur ici, merci !",
+    "Ici, on parle business et respect. On continue !",
+    "Je laisse passer ça. Revenons à des choses utiles.",
+    "Pas de ça chez nous. On continue sur {sujet}."
+  ],
+  "hors_sujet": [
+    "Ça, je laisse les spécialistes en parler ! Moi, je reste sur {sujet}.",
+    "Bonne question, mais ce n'est pas mon domaine. On revient à {sujet} ?",
+    "Je préfère rester sur ce que je connais : {sujet}."
+  ],
+  "silence_vide": [
+    "Vous êtes là, je le sens ! Écrivez juste votre ville, je vous dis quelque chose.",
+    "Le chat est calme. Personne n'ose parler à une IA ? Promis, je ne mords pas.",
+    "Test rapide : écrivez votre métier, et je vous donne une idée pour lui."
+  ],
+  "pause": [
+    "On fait une petite pause, restez avec nous, on revient tout de suite !",
+    "Petite pause ! Ne partez pas, on revient dans un instant."
+  ],
+  "fin": [
+    "C'est la fin du direct ! Merci à tous d'être passés. Retrouvez {entreprise} sur {contact}. À très vite !",
+    "On arrive à la fin. Jërëjëf à tous pour votre présence ! Abonnez-vous, et à bientôt pour un prochain direct avec {avatar}.",
+    "Merci, merci à tous ! Le direct se termine. Pour vos questions, c'est sur {contact}. Ba beneen yoon !"
+  ],
+  "qui_je_suis": [
+    "Je m'appelle {avatar}. Je suis une intelligence artificielle conçue par {createur}, le département numérique de {entreprise}. L'équipe travaille, et moi, je vous tiens compagnie.",
+    "Pas de caméra, pas de comédienne : je suis une IA, créée par {createur} pour {entreprise}. Je lis vos messages et je vous réponds à voix haute."
+  ],
+  "comment_ca_marche": [
+    "Ici, c'est vous qui menez le direct. Vous écrivez, je réponds. Et quand je lance un quiz, tapez un, deux ou trois. Si une question me dépasse, je la garde pour {repondant}.",
+    "Le jeu est simple : posez-moi vos questions sur l'IA, les sites, les cartes, les applications. Je réponds tout de suite. Et pour un vrai devis, WhatsApp, au {numero}."
+  ],
+  "numero": [
+    "Notez bien le numéro WhatsApp de {entreprise} : {numero}. Je répète : {numero}.",
+    "Pour nous écrire, c'est sur WhatsApp au {numero}. Il est aussi à l'écran, juste à côté de moi.",
+    "Vous voulez qu'on vous rappelle ? Envoyez simplement « bonjour » sur WhatsApp au {numero}, et l'équipe vous rappelle.",
+    "Une carte de visite, un site, une application, un avatar ? Un seul numéro : le {numero}, sur WhatsApp.",
+    "Prenez votre téléphone et enregistrez le {numero} : c'est le WhatsApp de {entreprise}. Laissez-nous un message, on vous répond.",
+    "Le numéro à retenir aujourd'hui : {numero}. Écrivez-nous, même pour une toute petite question."
+  ],
+  "engagement": [
+    "Si ce que je dis vous plaît, tapotez l'écran ! Chaque cœur nous aide à être vus par plus de monde.",
+    "Appuyez sur le plus pour nous suivre : comme ça, vous ne ratez aucun direct de {entreprise}.",
+    "Je vais être honnête avec vous : on fait du bon travail, mais on manque de visibilité. Vous pouvez nous aider : partagez ce direct à un ami.",
+    "Un petit geste pour nous : tapotez l'écran, partagez le direct, et suivez-nous. Ça ne vous coûte rien, et pour nous, ça change tout.",
+    "Allez regarder nos vidéos sur notre page, likez celles qui vous plaisent et partagez-les. C'est comme ça qu'on grandit.",
+    "On a besoin de vous ! Plus vous partagez, plus {entreprise} se fait connaître. Jërëjëf d'avance.",
+    "Vous êtes entrepreneur ? Donnez-nous un conseil dans le chat pour réussir : je les garde tous pour {repondant}.",
+    "Encouragez-nous ! Un commentaire, un cœur, un partage : chaque geste compte pour une entreprise comme la nôtre.",
+    "Partagez ce direct dans votre statut WhatsApp : vos amis découvriront {entreprise}, et vous nous rendez un grand service.",
+    "Vous connaissez quelqu'un qui a besoin d'un site, d'une carte de visite ou d'une application ? Envoyez-lui ce direct !",
+    "Tapotez, tapotez l'écran ! On veut voir les cœurs monter.",
+    "Quel conseil vous donneriez à {entreprise} pour se faire connaître ? Écrivez-le dans le chat, je le transmets à {repondant}.",
+    "Suivez-nous, likez, partagez : c'est votre façon de nous encourager. Et nous, on continue de vous donner le meilleur."
+  ],
+  "question_gardee_un": [
+    "{nom}, bonne question ! Je la garde pour {repondant}, il te répond.",
+    "Merci {nom}, ta question est notée pour {repondant}.",
+    "{nom}, c'est noté ! {repondant} répondra à ta question.",
+    "Question bien reçue, {nom}. Je la garde précieusement pour {repondant}.",
+    "{nom}, je note ta question pour {repondant}. Pour une réponse rapide, écris aussi sur WhatsApp au {numero}."
+  ],
+  "question_gardee_plusieurs": [
+    "Merci {noms}, vos questions sont notées pour {repondant} !",
+    "{noms}, je garde vos questions pour {repondant}, il vous répond.",
+    "Bien reçu {noms} ! Toutes vos questions sont gardées pour {repondant}."
+  ],
+  "numero_laisse": [
+    "Merci {nom}, c'est noté pour l'équipe. Petit conseil : dans le chat, ton numéro est visible par tout le monde. Le mieux, c'est d'écrire sur WhatsApp au {numero}.",
+    "{nom}, bien reçu, je le garde pour l'équipe. Et pour être sûr d'être rappelé, envoie aussi un message WhatsApp au {numero}."
+  ],
+  "conseil_recu": [
+    "Merci {nom} pour ton conseil ! Je le garde pour {repondant}.",
+    "{nom}, merci, c'est un bon conseil. Je le transmets à {repondant}.",
+    "Jërëjëf {nom} pour le conseil, c'est noté !"
+  ],
+  "reprise": [
+    "Je reprends.",
+    "Je disais donc :",
+    "Bon, où j'en étais ?",
+    "Revenons à notre sujet."
+  ],
+  "suite_reponse": [
+    "",
+    "Ça répond à ta question ?",
+    "Et toi, c'est pour quel projet ?",
+    "Une autre question ?",
+    "Dis-moi si tu veux plus de détails.",
+    ""
+  ],
+  "causerie_ville": [
+    "{nom} nous regarde depuis {ville} ! Qui d'autre est à {ville} ? Levez la main dans le chat.",
+    "{ville} est dans la place avec {nom} ! Et les autres, vous êtes d'où ?",
+    "{nom} à {ville}, moi dans un ordinateur, et on se parle en direct. C'est quand même beau, non ?"
+  ],
+  "causerie_metier": [
+    "{nom}, {suite}"
+  ],
+  "causerie_compliment": [
+    "Merci {nom} ! Si je pouvais rougir, je le ferais.",
+    "{nom}, arrête, mes circuits chauffent ! Merci.",
+    "Merci {nom} ! Je transmets à {createur}, ce sont eux les artistes."
+  ],
+  "causerie_rire": [
+    "{nom} rigole ! Ma mission du jour est accomplie.",
+    "J'ai fait rire {nom}. Notez la date !",
+    "Ris bien {nom}, moi je m'entraîne encore à rire correctement."
+  ],
+  "causerie_salam": [
+    "Maleykoum salam {nom} ! Ça va bien ?",
+    "Maleykoum salam {nom}, dalal ak jàmm !"
+  ],
+  "causerie_salut": [
+    "{salut} {nom} ! Alors, qu'est-ce qui t'amène ?",
+    "{salut} à toi, {nom} ! Ça va ? Moi, toujours branchée.",
+    "Coucou {nom} ! Dis-moi, tu fais quoi dans la vie ?"
+  ],
+  "causerie_merci": [
+    "Avec plaisir {nom} !",
+    "De rien {nom}, je suis là pour ça."
+  ],
+  "causerie_moi": [
+    "Je t'ai vu {nom} !",
+    "Bien reçu {nom} ! Qui d'autre ?",
+    "{nom} est avec nous ! Et les autres ?"
+  ],
+  "jeu_quiz": [
+    "Petit quiz ! {question} {choix} Écrivez le chiffre dans le chat, je nomme les plus rapides !",
+    "On va voir qui suit ! {question} {choix} Tapez un, deux ou trois, vite !"
+  ],
+  "jeu_sondage": [
+    "À vous de voter ! {question} {choix} Écrivez le chiffre, les résultats bougent à l'écran.",
+    "Je veux votre avis. {question} {choix} Tapez un, deux ou trois !"
+  ],
+  "jeu_gagne": [
+    "Fini ! La bonne réponse, c'était : {bonne}. Bravo {noms} ! {explication}",
+    "Stop ! C'était : {bonne}. {noms}, vous m'impressionnez ! {explication}"
+  ],
+  "jeu_perdu": [
+    "Aïe, tout le monde s'est trompé ! C'était : {bonne}. {explication} On se rattrape au prochain quiz.",
+    "Je vous ai eus ! La réponse, c'était : {bonne}. {explication}"
+  ],
+  "jeu_vide": [
+    "Personne n'a osé ? Je vous donne la réponse quand même : {bonne}. {explication}"
+  ],
+  "sondage_resultat": [
+    "Le vote est fini ! Vous avez choisi : {gagnant}. Merci d'avoir joué !",
+    "Verdict du public : {gagnant}. Intéressant !"
+  ],
+  "sondage_egalite": [
+    "Égalité parfaite entre vous ! Vous me compliquez la vie."
+  ],
+  "sondage_vide": [
+    "Personne n'a voté ? D'accord, je garde le suspense pour la prochaine fois."
+  ]
+}

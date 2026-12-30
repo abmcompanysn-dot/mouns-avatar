@@ -1,0 +1,62 @@
+{
+  "_lisez_moi": "Ce que Moun's comprend dans le chat et ses jeux. jeux : avec « bonne » (0, 1 ou 2) c'est un quiz, sans c'est un vote. Rester sur des faits vérifiés.",
+  "villes": {
+    "dakar": "Dakar", "pikine": "Pikine", "guediawaye": "Guédiawaye", "rufisque": "Rufisque", "thies": "Thiès", "touba": "Touba",
+    "mbour": "Mbour", "saint-louis": "Saint-Louis", "saint louis": "Saint-Louis", "kaolack": "Kaolack", "ziguinchor": "Ziguinchor",
+    "abidjan": "Abidjan", "bouake": "Bouaké", "yamoussoukro": "Yamoussoukro", "cotonou": "Cotonou", "porto-novo": "Porto-Novo",
+    "parakou": "Parakou", "lome": "Lomé", "bamako": "Bamako", "ouagadougou": "Ouagadougou", "conakry": "Conakry", "niamey": "Niamey",
+    "libreville": "Libreville", "douala": "Douala", "yaounde": "Yaoundé", "kinshasa": "Kinshasa", "brazzaville": "Brazzaville",
+    "nouakchott": "Nouakchott", "banjul": "Banjul", "casablanca": "Casablanca", "paris": "Paris", "lyon": "Lyon", "marseille": "Marseille",
+    "bruxelles": "Bruxelles", "montreal": "Montréal"
+  },
+  "metiers": {
+    "couture": { "mots": ["couturier", "couturiere", "tailleur", "styliste", "couture"], "produit": "abmcy-core",
+      "dire": "la couture, quel beau métier ! Imagine tes modèles en photo sur ton propre site : la cliente choisit, elle commande, même quand ton atelier est fermé." },
+    "commerce": { "mots": ["commercant", "commercante", "vendeur", "vendeuse", "je vends", "boutiquier", "e-commerce"], "produit": "automatisation",
+      "dire": "le commerce, je connais ! Combien de fois par jour on te demande le prix et la livraison ? Un assistant sur WhatsApp peut répondre à ta place." },
+    "etudes": { "mots": ["etudiant", "etudiante", "eleve", "lyceen", "lyceenne"],
+      "dire": "une astuce pour tes études : demande à une IA de te poser des questions sur ton cours. C'est bien plus efficace que de relire dix fois la même page." },
+    "coiffure": { "mots": ["coiffeur", "coiffeuse", "coiffure", "estheticienne", "maquilleuse", "barbier"], "produit": "mahu-cards",
+      "dire": "ton travail se voit, alors montre-le ! Tu approches ta carte du téléphone de la cliente, et toutes tes photos s'ouvrent. Elle garde ton numéro pour toujours." },
+    "restauration": { "mots": ["restaurant", "restauratrice", "restaurateur", "cuisinier", "cuisiniere", "traiteur", "patissier", "patissiere"], "produit": "sur-mesure",
+      "dire": "là, tu me donnes faim, et pourtant je ne mange pas ! Un menu sans contact, avec un simple QR code sur la table : le client scanne et il voit tous tes plats." },
+    "photo": { "mots": ["photographe", "videaste", "cameraman"], "produit": "mahu-cards",
+      "dire": "toi tu crées des images, moi j'en suis une ! Avec une carte NFC, tes clients ouvrent tes réalisations d'un seul geste." },
+    "enseignement": { "mots": ["enseignant", "enseignante", "professeur", "formateur", "formatrice"], "produit": "applications",
+      "dire": "respect pour ton métier ! ABMCY a créé CAISNIR : il écoute le professeur et il illustre le cours en direct, au projecteur." },
+    "informatique": { "mots": ["developpeur", "developpeuse", "informaticien", "informaticienne", "programmeur"],
+      "dire": "ah, un collègue ! Alors tu sais ce qu'il y a derrière moi : un chat à lire, une voix à fabriquer, et tout ça en quelques secondes. Dis-moi ce que tu améliorerais." },
+    "graphisme": { "mots": ["graphiste", "infographe", "designer"],
+      "dire": "alors toi, tu regardes mon visage avec un œil de pro ! Tu me donnes combien sur dix ? Sois honnête, je n'ai pas de cœur à briser." },
+    "entreprise": { "mots": ["entrepreneur", "entrepreneuse", "chef d'entreprise", "ma boite", "mon entreprise"], "produit": "automatisation",
+      "dire": "bravo d'avoir osé ! Une question pour toi : quelle tâche te vole le plus de temps chaque semaine ? C'est souvent celle-là qu'on peut automatiser." }
+  },
+  "intentions": {
+    "compliment": ["bravo", "trop fort", "trop forte", "waouh", "waou", "wow", "incroyable", "magnifique", "excellent", "impressionnant", "genial", "trop bien", "trop beau", "trop belle", "felicitations", "🔥", "👏", "😍"],
+    "rire": ["mdr", "lol", "haha", "hahaha", "ptdr", "😂", "🤣"],
+    "salam": ["salam", "salam aleykoum", "assalamou aleykoum", "salamaleykoum", "as salam"],
+    "salut": ["bonjour", "bonsoir", "salut", "coucou", "hello", "nanga def", "slt", "bjr", "bsr", "cc"],
+    "merci": ["merci", "jerejef"],
+    "moi": ["moi", "oui"]
+  },
+  "jeux": [
+    { "question": "Est-ce que vous me trouvez plutôt…", "choix": ["Impressionnante", "Un peu bizarre", "Les deux !"] },
+    { "question": "En 1947, qu'a-t-on trouvé coincé dans un ordinateur de Harvard ?", "choix": ["Une pièce de monnaie", "Un papillon de nuit", "Une clé"], "bonne": 1,
+      "explication": "Un vrai papillon de nuit ! Les ingénieurs l'ont scotché dans leur cahier, en notant : premier vrai cas de bug trouvé." },
+    { "question": "Pour vous, l'IA, c'est plutôt…", "choix": ["Une chance", "Un danger", "Je ne sais pas encore"] },
+    { "question": "Dans quel pays le QR code a-t-il été inventé ?", "choix": ["Les États-Unis", "La Chine", "Le Japon"], "bonne": 2,
+      "explication": "Au Japon, en 1994, pour suivre des pièces de voiture à l'usine." },
+    { "question": "Que préférez-vous confier à une IA ?", "choix": ["Répondre aux clients", "Faire mes devoirs", "Rien du tout !"] },
+    { "question": "En quelle année est sorti le premier iPhone ?", "choix": ["2003", "2007", "2011"], "bonne": 1,
+      "explication": "2007. Avant lui, presque tous les téléphones avaient des touches." },
+    { "question": "Une carte de visite qui s'ouvre sur le téléphone, vous en avez déjà vu une ?", "choix": ["Oui", "Jamais", "J'en ai une !"] },
+    { "question": "Que veut dire NFC ?", "choix": ["Communication en champ proche", "Nouveau fichier client", "Numéro de facture codé"], "bonne": 0,
+      "explication": "C'est ce qui permet de payer sans contact, ou d'ouvrir une carte de visite en l'approchant du téléphone." },
+    { "question": "Vous nous découvrez grâce à quoi ?", "choix": ["TikTok, par hasard", "Un ami", "Je vous suis déjà"] },
+    { "question": "Quel est le mot de passe le plus solide ?", "choix": ["Mon prénom et 123", "Ma date de naissance", "Une longue phrase à moi"], "bonne": 2,
+      "explication": "Plus il est long, plus il est dur à deviner. Et jamais le même partout !" },
+    { "question": "De quoi je vous parle ensuite ?", "choix": ["Les astuces IA", "Comment je marche", "Vendre en ligne"], "themes": ["Bien utiliser l'IA : les bons réflexes", "Comment je fonctionne, moi, Moun's", "Gagner la confiance des clients en ligne"] },
+    { "question": "Est-ce qu'une intelligence artificielle peut se tromper ?", "choix": ["Jamais", "Oui, et avec assurance", "Seulement en maths"], "bonne": 1,
+      "explication": "Oui, et elle peut se tromper avec beaucoup d'assurance. Vérifiez toujours ce qui est important." }
+  ]
+}

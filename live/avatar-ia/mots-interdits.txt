@@ -1,0 +1,26 @@
+# Mots que l'avatar ne dit jamais, et pseudos qu'il ne lit jamais (un par ligne, accents et majuscules ignorés).
+# Ajouter ici les insultes en wolof ou les mots vus en direct.
+connard
+connasse
+salope
+pute
+putain
+encule
+enculer
+batard
+merde
+nique
+niquer
+fdp
+ntm
+pd
+tapette
+negre
+bougnoule
+sexe
+porno
+nude
+nudes
+xxx
+hitler
+nazi

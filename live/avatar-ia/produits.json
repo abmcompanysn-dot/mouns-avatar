@@ -1,0 +1,263 @@
+[
+  {
+    "id": "mahu-cards",
+    "nom": "Cartes de visite NFC Mahu",
+    "nom_dit": "la carte de visite NFC Mahu",
+    "pour": "Particuliers et entreprises",
+    "prix": "Dès 13 900 FCFA la carte",
+    "prix_dit": "à partir de treize mille neuf cents francs CFA la carte",
+    "en_plus": "White Clean ou Blue Wave 13 900 · Custom Design 20 000 · Bois 22 000 · Black Edition 25 000 · Gold Metal 28 000 · Métal premium 50 000 FCFA",
+    "points": [
+      "On approche la carte du téléphone : votre profil s'ouvre, sans application",
+      "Votre client enregistre votre numéro, votre WhatsApp et vos réseaux en un geste",
+      "Vous changez de numéro ? Vous modifiez votre profil, la même carte montre la nouvelle version",
+      "Un tableau de bord montre les vues de votre profil, vos prospects et vos contacts",
+      "Modèles en PVC blanc ou bleu, noir gravé au laser, métal finition or, bois naturel, ou votre propre design",
+      "Maquette gratuite avec votre logo : vous voyez votre carte avant de payer",
+      "Livraison à Dakar et au Sénégal en 3 à 7 jours, à Abidjan en 24 à 48 heures"
+    ],
+    "lien": "https://mahu.cards",
+    "image": "/images/mahucards-pc.jpg",
+    "logo": "/logos/mahu-logo-blanc.png"
+  },
+  {
+    "id": "packs-mahu",
+    "nom": "Packs cartes de visite MAHU",
+    "nom_dit": "les packs de cartes de visite Mahu",
+    "pour": "Offre de décembre",
+    "prix": "Dès 15 100 FCFA, jusqu'au 31 décembre",
+    "prix_dit": "à partir de quinze mille cent francs CFA, une offre valable jusqu'au trente et un décembre",
+    "en_plus": "Découverte 15 100 · Cachet 22 000 · Pro 25 000 · Entreprise 26 700 FCFA",
+    "valable_jusqu_au": "2026-12-31",
+    "points": [
+      "Découverte : 50 cartes papier et une carte digitale NFC",
+      "Cachet : 30 cartes papier, une carte digitale NFC et votre cachet personnalisé",
+      "Pro : 100 cartes papier, une carte digitale NFC et un porte-clé NFC",
+      "Entreprise : 100 cartes papier, une carte digitale NFC et votre cachet personnalisé",
+      "Maquette gratuite : vous voyez votre carte avant de payer"
+    ],
+    "lien": "https://wa.me/221769047999",
+    "image": "",
+    "logo": "/logos/mahu-logo-blanc.png"
+  },
+  {
+    "id": "avatar-ia",
+    "nom": "Un avatar IA pour vos directs",
+    "nom_dit": "l'avatar IA pour vos directs",
+    "pour": "Entreprises, marques, créateurs",
+    "prix": "Sur devis",
+    "prix_dit": "sur devis, écrivez-nous sur WhatsApp",
+    "en_plus": "TikTok, YouTube, Facebook · conçu par ABMCY, comme Moun's",
+    "points": [
+      "Il anime vos directs à votre place, quand vous ne voulez pas vous montrer sur les réseaux",
+      "Il accueille chaque personne par son prénom et répond aux questions du chat",
+      "Il présente vos produits avec vos vrais prix, sans rien inventer",
+      "À votre image : son nom, ses couleurs, une voix au choix et vos sujets",
+      "Vous gardez la main : faire dire une phrase, changer de sujet ou le mettre en pause à tout moment"
+    ],
+    "lien": "https://wa.me/221769047999",
+    "image": "",
+    "logo": "/logos/abmcy-site-afrique.svg"
+  },
+  {
+    "id": "emotion-plus",
+    "nom": "MAHU Émotion+",
+    "nom_dit": "MAHU Émotion+",
+    "pour": "Cadeaux personnalisés",
+    "prix": "Prix sur emotion.mahu.cards",
+    "prix_dit": "à voir sur le site, le lien est à l'écran",
+    "en_plus": "Commande en ligne en 2 minutes · imprimé à Dakar · Sénégal et Bénin",
+    "points": [
+      "Un tableau avec vos photos et un vrai QR code : on le scanne, une lettre s'ouvre, rien que pour la personne",
+      "La personne vous répond, et vous continuez à vous écrire",
+      "Un mug qui cache une lettre",
+      "Des jeux de cartes, de dames ou de ludo avec les visages de ceux que vous aimez",
+      "Pour un amour, une famille, un anniversaire"
+    ],
+    "lien": "https://emotion.mahu.cards",
+    "image": "/images/emotion.jpg",
+    "logo": "/logos/mahu-logo-blanc.png"
+  },
+  {
+    "id": "abmcy-core",
+    "nom": "ABMCY Core, votre site",
+    "nom_dit": "ABMCY Core, le site pour tout le monde",
+    "pour": "Entreprises, associations, particuliers",
+    "prix": "Ça commence gratuitement",
+    "prix_dit": "ça commence gratuitement, l'équipe vous explique la suite sur WhatsApp",
+    "en_plus": "Pour une entreprise, une association, un artisan ou un particulier",
+    "points": [
+      "Un site pour tout le monde : entreprise, association, artisan ou particulier, et ça commence gratuitement",
+      "Votre propre adresse, et vos pages modifiables depuis votre téléphone",
+      "Vous voyez combien de personnes visitent votre site et d'où elles viennent",
+      "Si vous vendez : catalogue, commandes et paiement Wave, Orange Money, Free Money ou carte",
+      "Avec une seule photo, l'intelligence artificielle prépare la fiche d'un produit"
+    ],
+    "lien": "https://cors.abmcy.com",
+    "image": "/images/core-pc.jpg",
+    "logo": "/logos/abmcy-core.svg"
+  },
+  {
+    "id": "sites-web",
+    "nom": "Sites web sur mesure ABMCY",
+    "nom_dit": "les sites web sur mesure ABMCY",
+    "pour": "Entreprises",
+    "prix": "Dès 359 800 FCFA",
+    "prix_dit": "à partir de trois cent cinquante-neuf mille huit cents francs CFA, hébergement et domaine compris la première année",
+    "en_plus": "Landing page 359 800 · Site vitrine 729 800 · E-commerce / portail 1 049 800 FCFA · paiement par étapes",
+    "points": [
+      "Landing page livrée en deux semaines environ, pour un lancement ou un produit",
+      "Site vitrine livré en deux mois environ, avec la maquette offerte avant de commencer",
+      "Boutique ou plateforme complète en trois mois environ, avec le paiement mobile money",
+      "Hébergement, domaine et référencement Google compris la première année",
+      "Paiement par étapes : à la commande, pendant le développement et à la livraison"
+    ],
+    "lien": "https://abmcy.com",
+    "image": "",
+    "logo": "/logos/abmcy-site-afrique.svg"
+  },
+  {
+    "id": "applications",
+    "nom": "Applications et logiciels sur mesure",
+    "nom_dit": "les applications et logiciels sur mesure",
+    "pour": "Entreprises et écoles",
+    "prix": "Sur devis",
+    "prix_dit": "sur devis, écrivez-nous sur WhatsApp",
+    "en_plus": "Android, iOS et web · gestion, éducation, événements",
+    "points": [
+      "Applications Android et iOS adaptées à votre métier",
+      "Logiciels de gestion avec tableaux de bord en temps réel et un accès pour chaque équipe",
+      "Exemple : PILOTE, toute une auto-école dans un seul outil",
+      "Exemple : CAISNIR écoute le professeur et illustre le cours en direct au projecteur",
+      "Plateformes de formation en ligne avec cours, quiz et certificats"
+    ],
+    "lien": "https://wa.me/221769047999",
+    "image": "/images/pilote-pc.jpg",
+    "logo": "/logos/abmcy-site-afrique.svg"
+  },
+  {
+    "id": "automatisation",
+    "nom": "Automatisation et intelligence artificielle",
+    "nom_dit": "l'automatisation et l'intelligence artificielle",
+    "pour": "Entreprises",
+    "prix": "Sur devis",
+    "prix_dit": "sur devis, écrivez-nous sur WhatsApp",
+    "en_plus": "WhatsApp, email, réseaux sociaux",
+    "points": [
+      "Un assistant sur WhatsApp qui répond à vos clients",
+      "Vos relances WhatsApp et email partent toutes seules",
+      "Vos publications sortent à l'heure sur cinq réseaux sociaux",
+      "Des tableaux de bord pour suivre vos ventes et vos résultats"
+    ],
+    "lien": "https://wa.me/221769047999",
+    "image": "",
+    "logo": "/logos/abmcy-site-afrique.svg"
+  },
+  {
+    "id": "ordinateur-mahu",
+    "nom": "Ordinateur Mahu",
+    "nom_dit": "l'ordinateur Mahu",
+    "pour": "Précommandes ouvertes",
+    "prix": "En précommande",
+    "prix_dit": "en précommande, le prix vous est donné sur WhatsApp",
+    "en_plus": "Un ordinateur complet dans une carte",
+    "points": [
+      "Un ordinateur complet sur n'importe quel écran, rien à porter",
+      "On pose sa carte MAHU sur le lecteur : son ordinateur s'ouvre, protégé par un code secret",
+      "Les précommandes sont ouvertes"
+    ],
+    "lien": "https://call.mahu.cards",
+    "image": "/images/mahupc-pc.jpg",
+    "logo": "/logos/mahu-logo-blanc.png"
+  },
+  {
+    "id": "mahu-ia",
+    "nom": "Mahu IA",
+    "nom_dit": "Mahu IA",
+    "pour": "Créateurs et entreprises",
+    "prix": "Sur ai.mahu.cards",
+    "prix_dit": "à voir sur le site, le lien est à l'écran",
+    "en_plus": "Intelligence artificielle générative",
+    "points": [
+      "Des textes, des images, des voix off, de la musique et des vidéos créés par l'intelligence artificielle"
+    ],
+    "lien": "https://ai.mahu.cards",
+    "image": "/images/mahuia-pc.jpg",
+    "logo": "/logos/mahu-logo-blanc.png"
+  },
+  {
+    "id": "image-de-marque",
+    "nom": "Image de marque et communication",
+    "nom_dit": "l'image de marque et la communication",
+    "pour": "Entreprises",
+    "prix": "Sur devis",
+    "prix_dit": "sur devis, écrivez-nous sur WhatsApp",
+    "en_plus": "Logo, vidéo, réseaux sociaux, emails à votre nom",
+    "points": [
+      "Logo, charte graphique et supports de communication",
+      "Production vidéo, réseaux sociaux et couverture d'événements",
+      "Des adresses email à votre nom, sur un serveur suivi par l'équipe",
+      "Stratégie digitale et campagnes publicitaires",
+      "Formation de vos équipes au digital"
+    ],
+    "lien": "https://wa.me/221769047999",
+    "image": "",
+    "logo": "/logos/abmcy-site-afrique.svg"
+  },
+  {
+    "id": "sur-mesure",
+    "nom": "Tout votre informatique, sur mesure",
+    "nom_dit": "tout votre informatique, sur mesure",
+    "pour": "Entreprises et particuliers",
+    "prix": "Sur devis",
+    "prix_dit": "sur devis, écrivez-nous sur WhatsApp",
+    "en_plus": "Un seul interlocuteur, du début à la fin",
+    "points": [
+      "Un besoin hors liste ? MAHU mobilise son réseau d'experts pour vous",
+      "Cybersécurité : audit, sauvegardes et protection de vos données",
+      "Paiements, cartes et menus sans contact, par QR code ou NFC",
+      "Traduction et sous-titrage de vos contenus",
+      "Un seul interlocuteur, du début à la fin"
+    ],
+    "lien": "https://wa.me/221769047999",
+    "image": "",
+    "logo": "/logos/abmcy-site-afrique.svg"
+  },
+  {
+    "id": "diarra",
+    "nom": "DIARRA",
+    "nom_dit": "DIARRA",
+    "pour": "Vendeurs de produits numériques",
+    "prix": "Conditions sur diarra.app",
+    "prix_dit": "à voir sur le site, le lien est à l'écran",
+    "en_plus": "Le marché des biens numériques",
+    "points": [
+      "Vendez vos PDF, formations et modèles",
+      "Vos clients paient par mobile money",
+      "L'affiliation : des revendeurs font connaître vos produits",
+      "Le téléchargement est sécurisé pour vos clients"
+    ],
+    "lien": "https://diarra.app",
+    "image": "/images/diarra-pc.jpg",
+    "logo": "/logos/diarra-icon.png"
+  },
+  {
+    "id": "yes-abmcy",
+    "nom": "Yes.abmcy, la messagerie",
+    "nom_dit": "Yes ABMCY, notre messagerie",
+    "pour": "Tout le monde",
+    "prix": "Sur yes.abmcy.com",
+    "prix_dit": "à découvrir sur le site, le lien est à l'écran",
+    "en_plus": "Messagerie tout-en-un",
+    "points": [
+      "Messages, appels audio et vidéo, groupes et communautés",
+      "Webinaires et boutique intégrée",
+      "Un assistant IA dans la conversation",
+      "Connexion sans mot de passe, par un code reçu par email",
+      "Un widget de chat pour votre site web"
+    ],
+    "lien": "https://yes.abmcy.com",
+    "image": "/images/yes-pc.jpg",
+    "logo": "/logos/abmcy-site-afrique.svg"
+  }
+]

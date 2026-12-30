@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Régie du direct — avatar IA</title>
+<link rel="stylesheet" href="/polices.css">
+<style>
+  :root { --fond: #0b0a08; --carte: #15130f; --carte2: #1d1a14; --trait: #2e2a21; --texte: #efe8d8; --doux: #a59d8b;
+    --or: #d4a64a; --or-clair: #fbe7a6; --vert: #3fb26b; --rouge: #e5544b; --bleu: #5aa7e6;
+    --t: 'Manrope', 'Segoe UI', Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 var(--t); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 16px 22px; border-bottom: 1px solid var(--trait);
+    position: sticky; top: 0; background: rgba(11,10,8,.94); backdrop-filter: blur(6px); z-index: 2; }
+  h1 { margin: 0; font: 700 20px/1 'Cinzel', Georgia, serif; letter-spacing: .06em; color: var(--or-clair); }
+  .etat { display: flex; flex-wrap: wrap; gap: 8px; }
+  .puce { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: var(--carte2);
+    border: 1px solid var(--trait); font-size: 13px; color: var(--doux); white-space: nowrap; }
+  .puce i { width: 8px; height: 8px; border-radius: 50%; background: var(--doux); }
+  .puce.ok i { background: var(--vert); } .puce.ko i { background: var(--rouge); } .puce.att i { background: var(--or); }
+  .actions { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  button { font: 700 14px/1 var(--t); color: var(--texte); background: var(--carte2); border: 1px solid var(--trait);
+    border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+  button:hover { border-color: var(--or); }
+  button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--or-clair); outline-offset: 2px; }
+  button.principal { background: var(--or); color: #120e06; border-color: var(--or); }
+  button.danger { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+  button.actif { border-color: var(--or); color: var(--or-clair); background: rgba(212,166,74,.12); }
+  label.bascule { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--doux); cursor: pointer; white-space: nowrap; }
+  main { display: grid; grid-template-columns: minmax(300px, 380px) 1fr 1fr; gap: 16px; padding: 16px 22px 30px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px; min-width: 0; }
+  h2 { margin: 0 0 12px; font: 800 12px/1 var(--t); letter-spacing: .16em; text-transform: uppercase; color: var(--or); }
+  .pile { display: grid; gap: 16px; align-content: start; }
+  textarea, input { width: 100%; font: 500 15px/1.4 var(--t); color: var(--texte); background: var(--carte2); border: 1px solid var(--trait);
+    border-radius: 10px; padding: 10px 12px; }
+  textarea { min-height: 84px; resize: vertical; }
+  .ligne { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .grille { display: grid; gap: 8px; }
+  .grille button { text-align: left; line-height: 1.3; font-weight: 600; }
+  .flux { display: grid; gap: 8px; max-height: calc(100vh - 150px); overflow-y: auto; align-content: start; }
+  .msg { padding: 10px 12px; border-radius: 10px; background: var(--carte2); border-left: 3px solid var(--trait); }
+  .msg .meta { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--doux); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .tag { padding: 2px 7px; border-radius: 6px; font-weight: 800; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; background: var(--trait); color: var(--texte); }
+  .msg.arrivee { border-left-color: var(--vert); } .msg.message { border-left-color: var(--bleu); }
+  .msg.cadeau, .msg.abonne, .msg.partage { border-left-color: var(--or); } .msg.ignore { opacity: .55; }
+  .msg.dit { border-left-color: var(--or); } .msg.journal { border-left-color: var(--trait); color: var(--doux); font-size: 13px; }
+  .src-ia { background: rgba(63,178,107,.18); color: #8fe0ad; } .src-prete { background: rgba(212,166,74,.18); color: var(--or-clair); }
+  .src-regie { background: rgba(90,167,230,.18); color: #a9d3f5; }
+  .aide { color: var(--doux); font-size: 13px; margin: 8px 0 0; }
+  .questions { display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; }
+  .q { padding: 10px 12px; border-radius: 10px; background: var(--carte2); border-left: 3px solid var(--or); }
+  .q.repondue { opacity: .5; border-left-color: var(--vert); }
+  .q .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--doux); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .q .texte { font-weight: 600; overflow-wrap: anywhere; }
+  .q input { margin-top: 8px; padding: 8px 10px; font-size: 14px; }
+  .q .ligne button { padding: 8px 11px; font-size: 13px; }
+  .compte { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--or); color: #120e06; font-size: 11px; letter-spacing: 0; }
+  a { color: var(--or-clair); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Régie du direct</h1>
+  <div class="etat">
+    <span class="puce" id="e-lien"><i></i>Connexion…</span>
+    <span class="puce" id="e-ia"><i></i>IA</span>
+    <span class="puce" id="e-vus"><i></i>0 arrivées</span>
+  </div>
+  <div class="actions">
+    <label class="bascule" title="Décoché : Moun's garde les questions pour toi et remercie la personne par son prénom."><input type="checkbox" id="auto"> Moun's répond lui-même</label>
+    <button class="danger" id="pause">Pause</button>
+    <button class="danger" id="eteindre" title="Moun's dit au revoir, puis le serveur s'arrête">Éteindre Moun's</button>
+  </div>
+</header>
+
+<main>
+  <div class="pile">
+    <section>
+      <h2>Questions gardées pour <span id="repondant">toi</span><span class="compte" id="nb-q">0</span></h2>
+      <div class="questions" id="questions"><p class="aide" id="q-vide">Les questions, conseils et numéros laissés dans le chat arrivent ici. Moun's remercie la personne et ne lit jamais un numéro.</p></div>
+      <p class="aide">Tape ta réponse puis « Moun's la dit », ou réponds plus tard sur WhatsApp. Tout est aussi enregistré dans studio-abmcy\.travail\live\questions.</p>
+    </section>
+    <section>
+      <h2>Faire dire à l'avatar</h2>
+      <textarea id="texte" placeholder="Ex. : On fait une pause de deux minutes, restez avec nous !"></textarea>
+      <div class="ligne"><button class="principal" id="dire">Dire maintenant</button></div>
+      <p class="aide">Dit tel quel, avant tout le reste. Ctrl + Entrée pour envoyer.</p>
+    </section>
+    <section>
+      <h2>Facebook : lire les commentaires</h2>
+      <input id="fb-jeton" type="password" autocomplete="off" placeholder="Jeton d'accès de la Page MAHU (EAA…)">
+      <input id="fb-video" inputmode="numeric" autocomplete="off" placeholder="Numéro du direct (facultatif)" style="margin-top:8px">
+      <div class="ligne"><button class="principal" id="fb-brancher">Brancher Facebook</button><button id="fb-couper">Débrancher</button></div>
+      <p class="aide">Le jeton reste dans la mémoire du serveur, jamais dans un fichier. Facebook ne montre pas ceux qui regardent sans écrire : Moun's accueille ceux qui commentent. L'état s'affiche dans le journal.</p>
+    </section>
+    <section>
+      <h2>Annonces</h2>
+      <div class="ligne">
+        <button data-annonce="ouverture">Ouvrir le direct</button>
+        <button data-annonce="qui_je_suis">Se présenter</button>
+        <button data-annonce="numero">Dire le numéro</button>
+        <button data-annonce="engagement">Liker, partager, suivre</button>
+        <button data-annonce="comment_ca_marche">Expliquer les questions</button>
+        <button id="lancer-jeu">Lancer un quiz ou un vote</button>
+        <button data-annonce="relance">Faire réagir le public</button>
+        <button data-annonce="pause_annonce">Annoncer une pause</button>
+        <button data-annonce="fin">Terminer le direct</button>
+      </div>
+      <p class="aide">Phrase toute prête, dite juste après la phrase en cours.</p>
+    </section>
+    <section>
+      <h2>Sujet du direct</h2>
+      <div class="grille" id="themes"></div>
+    </section>
+    <section>
+      <h2>Présenter un produit</h2>
+      <div class="grille" id="produits"></div>
+    </section>
+    <section>
+      <h2>Essayer sans être en direct</h2>
+      <input id="t-nom" placeholder="Pseudo (ex. fatou_sow2005)">
+      <input id="t-msg" placeholder="Message (ex. c'est combien ?)" style="margin-top:8px">
+      <div class="ligne">
+        <button id="t-arrivee">Faire arriver</button>
+        <button id="t-message">Envoyer le message</button>
+        <button id="t-cadeau">Offrir un cadeau</button>
+      </div>
+      <p class="aide">Scène pour OBS : <a href="/scene" target="_blank">/scene</a> (1080 × 1920).</p>
+    </section>
+  </div>
+
+  <section>
+    <h2>Ce que dit l'avatar</h2>
+    <div class="flux" id="dits"></div>
+  </section>
+
+  <section>
+    <h2>Chat du direct</h2>
+    <div class="flux" id="chat"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+let ws, etat = {};
+const NOMS = { accueil: "accueil", question: "réponse", sujet: "sujet", produit: "produit", merci: "merci", rappel: "rappel IA", impose: "régie",
+  note: "question notée", numero: "numéro", engagement: "visibilité", comment_ca_marche: "règles", qui_je_suis: "présentation",
+  ouverture: "ouverture", relance: "relance", silence_vide: "chat calme", troll: "recadrage", hors_sujet: "hors sujet", fin: "fin" };
+const SORTES_Q = { question: "question", conseil: "conseil", numero: "numéro laissé" };
+const gardees = new Map();
+
+function carteQuestion(g) {
+  let d = document.getElementById("q-" + g.id);
+  if (!d) {
+    d = document.createElement("div"); d.id = "q-" + g.id; d.className = "q";
+    d.innerHTML = `<div class="meta"></div><div class="texte"></div>
+      <input placeholder="Ta réponse (Moun's la dira)"><div class="ligne"><button class="principal" data-a="dire">Moun's la dit</button><button data-a="fait">Répondue</button></div>`;
+    d.querySelector('[data-a="dire"]').onclick = () => { const i = d.querySelector("input"); if (i.value.trim()) { ordre("repondre", { id: g.id, texte: i.value }); i.value = ""; } };
+    d.querySelector('[data-a="fait"]').onclick = () => ordre("repondue", { id: g.id });
+    d.querySelector("input").addEventListener("keydown", e => { if (e.key === "Enter") d.querySelector('[data-a="dire"]').click(); });
+    $("#questions").prepend(d);
+  }
+  d.classList.toggle("repondue", g.repondue);
+  d.querySelector(".meta").innerHTML = `<span>${echap(g.h)}</span><span class="tag">${echap(SORTES_Q[g.sorte] || g.sorte)}</span>
+    <span>${echap(g.plateforme)}</span><strong>${echap(g.nom || "pseudo non lu")}</strong>${g.repondue ? '<span class="tag src-ia">répondue</span>' : ""}`;
+  d.querySelector(".texte").textContent = g.texte;
+  gardees.set(g.id, g);
+  $("#q-vide").hidden = gardees.size > 0;
+  $("#nb-q").textContent = [...gardees.values()].filter(x => !x.repondue).length;
+}
+const SORTES = { arrivee: "arrivée", message: "message", cadeau: "cadeau", abonne: "abonné", partage: "partage" };
+
+function ordre(o, extra = {}) { ws && ws.readyState === 1 && ws.send(JSON.stringify({ type: "ordre", ordre: o, ...extra })); }
+
+function ajouter(box, el) {
+  box.prepend(el);
+  while (box.children.length > 150) box.lastChild.remove();
+}
+function carte(classe, meta, texte) {
+  const d = document.createElement("div");
+  d.className = "msg " + classe;
+  const m = document.createElement("div"); m.className = "meta"; m.innerHTML = meta;
+  const t = document.createElement("div"); t.textContent = texte;
+  d.append(m, t);
+  return d;
+}
+const echap = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function afficherEtat(m) {
+  etat = m;
+  const ia = $("#e-ia");
+  ia.className = "puce " + (m.ia ? "ok" : "att");
+  ia.lastChild.textContent = m.ia ? `IA : ${m.ia}` : `Sans IA : ${m.ia_erreur || "phrases toutes prêtes"}`;
+  $("#e-vus").lastChild.textContent = `${m.vus} arrivées`;
+  const p = $("#pause");
+  p.textContent = m.pause ? "Reprendre" : "Pause";
+  p.className = m.pause ? "principal" : "danger";
+  $("#auto").checked = m.reponses_auto;
+  if (m.repondant) $("#repondant").textContent = m.repondant;
+  (m.gardees || []).forEach(carteQuestion);
+  $("#themes").replaceChildren(...m.themes.map((t, i) => {
+    const b = document.createElement("button"); b.textContent = t; if (i === m.theme_i) b.classList.add("actif");
+    b.onclick = () => ordre("theme", { valeur: i }); return b;
+  }));
+  $("#produits").replaceChildren(...m.produits.filter(Boolean).map(pr => {
+    const b = document.createElement("button"); b.textContent = `${pr.nom} · ${pr.prix || "sur devis"}`;
+    b.onclick = () => ordre("produit", { valeur: pr.id }); return b;
+  }));
+}
+
+function connecter() {
+  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?role=regie`);
+  ws.onopen = () => { const e = $("#e-lien"); e.className = "puce ok"; e.lastChild.textContent = "Serveur connecté"; };
+  ws.onclose = () => { const e = $("#e-lien"); e.className = "puce ko"; e.lastChild.textContent = "Serveur coupé"; setTimeout(connecter, 1500); };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === "etat") afficherEtat(m);
+    else if (m.type === "parle") {
+      const src = m.source === "ia" ? "src-ia" : m.source === "régie" ? "src-regie" : "src-prete";
+      ajouter($("#dits"), carte("dit", `<span>${echap(m.h)}</span><span class="tag">${echap(NOMS[m.situation] || m.situation)}</span>
+        <span class="tag ${src}">${echap(m.source)}</span>${m.produit ? `<span class="tag">${echap(m.produit.nom)}</span>` : ""}`, m.texte));
+    } else if (m.type === "chat") {
+      const ev = m.ev, lu = m.prenom ? `lu « ${echap(m.prenom)} »` : (ev.type === "arrivee" ? "pseudo non lu" : "");
+      ajouter($("#chat"), carte(ev.type + (m.prenom || ev.type === "message" ? "" : " ignore"),
+        `<span>${echap(m.h)}</span><span class="tag">${echap(SORTES[ev.type] || ev.type)}</span><span>${echap(ev.plateforme)}</span><span>${lu}</span>`,
+        `${ev.nom || ""}${ev.texte ? " : " + ev.texte : ""}`));
+      if (ev.type === "arrivee") { etat.vus = (etat.vus || 0) + 1; $("#e-vus").lastChild.textContent = `${etat.vus} arrivées`; }
+    } else if (m.type === "gardee") carteQuestion(m.g);
+    else if (m.type === "journal") ajouter($("#dits"), carte("journal", `<span>${echap(m.h)}</span><span class="tag">journal</span>`, m.texte));
+  };
+}
+
+$("#fb-brancher").onclick = () => { const j = $("#fb-jeton"); if (!j.value.trim()) return j.focus();
+  ordre("facebook", { jeton: j.value.trim(), video: $("#fb-video").value }); j.value = ""; };
+$("#fb-couper").onclick = () => ordre("facebook", { jeton: "" });
+$("#eteindre").onclick = () => { if (confirm("Éteindre Moun's ? Il dit au revoir, puis il s'arrête.")) ordre("eteindre"); };
+$("#pause").onclick = () => ordre("pause", { valeur: !etat.pause });
+$("#lancer-jeu").onclick = () => ordre("jeu");
+document.querySelectorAll("[data-annonce]").forEach(b => b.onclick = () => ordre(b.dataset.annonce));
+$("#auto").onchange = e => ordre("reponses_auto", { valeur: e.target.checked });
+$("#dire").onclick = () => { const t = $("#texte"); if (t.value.trim()) { ordre("dire", { texte: t.value }); t.value = ""; } };
+$("#texte").addEventListener("keydown", e => { if (e.key === "Enter" && e.ctrlKey) $("#dire").click(); });
+$("#t-arrivee").onclick = () => ordre("test", { sorte: "arrivee", nom: $("#t-nom").value || "Awa" });
+$("#t-message").onclick = () => ordre("test", { sorte: "message", nom: $("#t-nom").value || "Awa", texte: $("#t-msg").value || "c'est combien ?" });
+$("#t-cadeau").onclick = () => ordre("test", { sorte: "cadeau", nom: $("#t-nom").value || "Awa", texte: "une rose" });
+connecter();
+</script>
+</body>
+</html>

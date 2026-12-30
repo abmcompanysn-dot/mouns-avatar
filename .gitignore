@@ -1,0 +1,6 @@
+__pycache__/
+.travail/
+.env*
+.vercel/
+*.log
+questions/

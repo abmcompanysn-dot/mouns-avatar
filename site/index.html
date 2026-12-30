@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moun's, l'avatar IA qui anime vos directs</title>
+<meta name="description" content="Moun's présente vos produits, répond aux questions et lance des quiz en direct sur TikTok, YouTube et Facebook. Parlez-lui, elle vous répond.">
+<link rel="canonical" href="https://avatar.abmcy.com/">
+<meta property="og:title" content="Moun's, l'avatar IA qui anime vos directs">
+<meta property="og:description" content="Parlez-lui, elle vous répond. Conçue par ABMCY, le département numérique de MAHU.">
+<meta property="og:image" content="https://avatar.abmcy.com/partage.jpg">
+<meta property="og:url" content="https://avatar.abmcy.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060912">
+<link rel="icon" href="/logos/abmcy-site-afrique.svg">
+<link rel="stylesheet" href="/polices.css">
+<style>
+  :root { --nuit: #060912; --bloc: #0c1426; --trait: #22304a; --cyan: #5ee7ff; --or: #e0b75c; --or-clair: #fbe7a6; --blanc: #eaf6ff; --gris: #a3b4c9;
+    --hud: 'Chakra Petch', 'Segoe UI', sans-serif; --texte: 'Manrope', 'Segoe UI', Arial, sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--nuit); color: var(--blanc); font: 500 1.0625rem/1.6 var(--texte); }
+  a { color: var(--cyan); text-underline-offset: 4px; }
+  :focus-visible { outline: 3px solid var(--or-clair); outline-offset: 3px; }
+  .large { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
+  h1, h2, h3 { font-family: var(--hud); font-weight: 700; text-wrap: balance; line-height: 1.08; }
+  h1 { font-size: clamp(2.5rem, 5.4vw, 4.4rem); }
+  h2 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); max-width: 22ch; }
+  h3 { font-size: 1.25rem; }
+  p { max-width: 62ch; text-wrap: pretty; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 22px; }
+  header img { height: 26px; display: block; }
+  header nav { display: flex; gap: 24px; font: 600 .95rem var(--hud); }
+  header nav a { color: var(--blanc); text-decoration: none; padding: 8px 0; } header nav a:hover { color: var(--cyan); }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 64px; align-items: center; padding-block: 24px 96px; }
+  .hero .texte > p { margin: 24px 0 32px; font-size: 1.2rem; color: var(--gris); max-width: 46ch; }
+  .boutons { display: flex; flex-wrap: wrap; gap: 14px; }
+  .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 12px 26px; font: 700 1rem/1.2 var(--hud); text-decoration: none; border: 0; cursor: pointer;
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+  .btn.or { background: linear-gradient(135deg, var(--or-clair), var(--or)); color: #10131b; }
+  .btn.nu { background: var(--trait); color: var(--blanc); } .btn:hover { filter: brightness(1.12); }
+
+  /* le direct : la vraie scène (1080 x 1920) réduite, avec les messages à envoyer */
+  .direct { position: relative; width: 100%; max-width: 420px; margin: 0 auto; overflow: hidden; border: 1px solid var(--trait); border-radius: 28px; background: #04060c; }
+  .ecran { position: relative; aspect-ratio: 1080 / 1430; overflow: hidden; }
+  .direct iframe { position: absolute; top: 0; left: 0; width: 1080px; height: 1920px; border: 0; transform-origin: 0 0; margin-top: -15%; pointer-events: none; }
+  .chat { padding: 14px 16px 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chat p { flex: 0 0 100%; font: 600 .82rem var(--hud); color: var(--gris); }
+  .chat button { min-height: 44px; padding: 8px 16px; font: 700 .95rem/1.25 var(--texte); text-align: left; color: var(--blanc); background: rgba(34,48,74,.92); border: 1px solid #35486a; border-radius: 22px; cursor: pointer; }
+  .chat button:hover { border-color: var(--cyan); } .chat button:disabled { opacity: .5; cursor: default; }
+  .chat .votes { flex: 0 0 100%; display: flex; gap: 10px; } .chat .votes button { min-width: 64px; text-align: center; background: var(--or); color: #10131b; border-color: var(--or); font: 700 1.2rem var(--hud); }
+  [hidden] { display: none !important; }
+
+  section { padding-block: 88px; border-top: 1px solid var(--trait); }
+  .deroule { display: grid; margin-top: 40px; }
+  .deroule > div { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 12px 48px; padding: 26px 0; border-top: 1px solid var(--trait); }
+  .deroule > div:first-child { border-top: 0; }
+  .deroule h3 { color: var(--or-clair); } .deroule p { color: var(--gris); }
+  .deroule q { color: var(--blanc); quotes: "« " " »"; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+  .deux p, .deux li { color: var(--gris); } .deux p { margin-top: 20px; } .deux ul { margin-top: 20px; padding-left: 1.1em; display: grid; gap: 10px; }
+  .deux li::marker { color: var(--or); }
+  dl { margin-top: 36px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px 40px; } dt { font: 700 1rem/1.7 var(--hud); color: var(--cyan); } dd { margin: 0; color: var(--gris); }
+  .licence { margin-top: 40px; color: var(--gris); }
+  .fin { text-align: center; } .fin h2, .fin p { margin-inline: auto; } .fin p { margin-block: 18px 30px; color: var(--gris); } .fin .boutons { justify-content: center; }
+  footer { border-top: 1px solid var(--trait); padding-block: 28px; color: var(--gris); font-size: .92rem; }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 40px; padding-block: 12px 64px; } section { padding-block: 60px; }
+    .deroule > div, .deux { grid-template-columns: 1fr; } .deux { gap: 48px; } header nav a:not(:last-child) { display: none; }
+    dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="large">
+  <a href="/" aria-label="Moun's par MAHU"><img src="/logos/mahu-logo-blanc.png" alt="MAHU"></a>
+  <nav><a href="#direct">En direct</a><a href="#technique">Technique</a><a href="https://wa.me/221769047999">WhatsApp</a></nav>
+</header>
+
+<main>
+  <div class="hero large">
+    <div class="texte">
+      <h1>Elle fait vos directs. Elle répond vraiment.</h1>
+      <p>Moun's est un avatar IA. Elle présente vos produits sur TikTok, YouTube et Facebook, accueille les gens par leur prénom et répond à leurs questions, sans que vous passiez devant la caméra.</p>
+      <div class="boutons"><a class="btn or" href="https://wa.me/221769047999?text=Bonjour%2C%20je%20voudrais%20un%20avatar%20comme%20Moun%27s">Demander mon avatar</a><button class="btn nu" id="reveiller">Écouter Moun's</button></div>
+    </div>
+    <div class="direct" id="demo">
+      <div class="ecran"><iframe src="/scene" title="Moun's en démonstration" tabindex="-1" allow="autoplay"></iframe></div>
+      <div class="chat" aria-live="polite">
+        <p id="invite">Écrivez-lui (avec le son)</p>
+        <div class="votes" id="votes" hidden><button data-v="0">1</button><button data-v="1">2</button><button data-v="2">3</button></div>
+        <button data-clip="avatar">Je peux avoir un avatar comme toi ?</button>
+        <button data-clip="humain">Tu es une vraie personne ?</button>
+        <button data-clip="couture">Je suis couturière</button>
+        <button data-clip="quiz">Lance un quiz !</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="direct"><div class="large">
+    <h2>Ce qui se passe pendant un direct</h2>
+    <div class="deroule">
+      <div><h3>Quelqu'un arrive</h3><p>Elle le salue par son prénom : <q>Bienvenue Awa !</q> Quand il y a foule, elle regroupe les prénoms et reprend son sujet.</p></div>
+      <div><h3>Une question tombe</h3><p>Elle passe avant tout le reste. La question s'affiche en grand, puis Moun's répond. Si on ajoute <q>et c'est combien ?</q>, elle sait de quel produit on parle.</p></div>
+      <div><h3>Le chat s'endort</h3><p>Elle relance avec un quiz ou un vote. Le public écrit 1, 2 ou 3, et les résultats bougent à l'écran.</p></div>
+      <div><h3>Elle ne connaît pas la réponse</h3><p>Elle le dit, et garde la question pour votre équipe. Elle n'invente pas de prix.</p></div>
+    </div>
+  </div></section>
+
+  <section><div class="large deux">
+    <div><h2>Vous gardez la main</h2><ul><li>Mettre en pause à tout moment</li><li>Lui faire dire une phrase que vous écrivez</li><li>Changer de sujet ou montrer un produit</li><li>Écarter les mots et les sujets interdits</li></ul></div>
+    <div><h2>Elle dit qu'elle est une IA</h2><p>« Avatar IA » reste affiché pendant tout le direct, et elle répond franchement quand on lui demande si elle est humaine. Votre public sait à qui il parle.</p></div>
+  </div></section>
+
+  <section id="technique"><div class="large">
+    <h2>Comment elle est faite</h2>
+    <dl>
+      <dt>Serveur</dt><dd>Python, asyncio, aiohttp, WebSocket</dd>
+      <dt>Scène</dt><dd>HTML, SVG animé, Canvas 2D et Web Audio : la bouche et l'onde de lumière suivent la voix</dd>
+      <dt>Voix</dt><dd>Synthèse neuronale en français, chaque mot minuté pour les sous-titres</dd>
+      <dt>Réponses</dt><dd>Compréhension locale du français, complétée par un modèle de langage</dd>
+      <dt>Diffusion</dt><dd>OBS Studio ou TikTok LIVE Studio, sans carte graphique dédiée</dd>
+    </dl>
+    <p class="licence">Le code se consulte sur <a href="https://github.com/abmcompanysn-dot/mouns-avatar">GitHub</a>. Il n'est pas libre de droits : l'utiliser pour une activité commerciale, le revendre ou le redistribuer demande l'accord écrit de MAHU.</p>
+  </div></section>
+
+  <section class="fin"><div class="large">
+    <h2>Le vôtre, avec votre nom et vos produits</h2>
+    <p>Dites-nous ce que vous vendez et où vous faites vos directs. Le prix dépend du projet.</p>
+    <div class="boutons"><a class="btn or" href="https://wa.me/221769047999?text=Bonjour%2C%20je%20voudrais%20un%20avatar%20comme%20Moun%27s">Écrire sur WhatsApp</a></div>
+  </div></section>
+</main>
+<footer><div class="large">© 2026 MAHU · Conçu par ABMCY, son département numérique · <a href="mailto:support@abmcy.com">support@abmcy.com</a></div></footer>
+
+<script>
+"use strict";
+const boite = document.getElementById("demo"), cadre = boite.querySelector("iframe"), votes = document.getElementById("votes");
+const tailler = () => { cadre.style.transform = `scale(${boite.clientWidth / 1080})`; };
+new ResizeObserver(tailler).observe(boite); tailler();
+let clips = null, joue = "";
+const pret = fetch("/clips.json").then(r => r.json()).then(c => { clips = c; });
+async function dire(cle, plus = {}) {
+  const appel = cadre.contentWindow.demo;
+  if (!clips) await pret;
+  if (!appel) return;
+  joue = cle; votes.hidden = cle !== "quiz";
+  document.getElementById("invite").textContent = cle === "quiz" ? "À vous : 1, 2 ou 3 ?" : "Écrivez-lui (avec le son)";
+  appel({ ...clips[cle], ...plus, id: cle + Date.now() });
+}
+document.querySelectorAll("[data-clip]").forEach(b => b.onclick = () => dire(b.dataset.clip));
+votes.querySelectorAll("button").forEach(b => b.onclick = () => {
+  const v = +b.dataset.v, q = clips.quiz.jeu, comptes = [0, 0, 0]; comptes[v] = 1;
+  dire(v === 1 ? "gagne" : "perdu", { resultat: { ...q, bonne: 1, comptes, total: 1 } });
+});
+document.getElementById("reveiller").onclick = () => { boite.scrollIntoView({ block: "center" }); dire("bonjour"); };
+</script>
+</body>
+</html>
