@@ -79,7 +79,7 @@ Une idée, un bug, une langue à ajouter ? Lisez [CONTRIBUTING.md](CONTRIBUTING.
 - **Mettez une étoile** : bouton « Star » en haut de cette page. Plus il y en a, plus on trouve le projet facilement.
 - **Contribuez** : une correction, une langue, une idée. Voir [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Achetez le livre** : [Crée ton avatar IA pour tes lives](https://diarra.app/p/cree-ton-avatar-ia-pour-tes-lives-un-visage-realiste-une-voix-et-des-reponses-au), étape par étape, paiement par mobile money.
-- **Faites un don** : [écrivez-nous sur WhatsApp](https://wa.me/221769047999?text=Bonjour%2C%20je%20voudrais%20soutenir%20le%20projet%20Moun%27s).
+- **Faites un don** : [avec PayPal](https://www.paypal.com/ncp/payment/T3MQPL8L4TBYN), ou par mobile money en [nous écrivant sur WhatsApp](https://wa.me/221769047999?text=Bonjour%2C%20je%20voudrais%20soutenir%20le%20projet%20Moun%27s).
 
 Votre soutien nous aide à publier d'autres projets.
 
