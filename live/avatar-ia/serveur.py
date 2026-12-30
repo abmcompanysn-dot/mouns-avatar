@@ -34,7 +34,7 @@ sys.path[:0] = [str(ICI), str(ICI.parents[1])]            # le dossier studio/ e
 from cerveau import Cerveau, _sans_accents, contient_interdit, prenom  # noqa: E402
 import conversation  # noqa: E402
 import sources  # noqa: E402
-from studio import chartes, chemins, polices, voix  # noqa: E402
+from studio import chartes, chemins, levres, polices, voix  # noqa: E402
 
 mimetypes.add_type("text/javascript", ".js")           # modules de la scène 3D (Windows peut dire text/plain)
 mimetypes.add_type("model/gltf-binary", ".glb")
@@ -477,6 +477,12 @@ class Live:
         except RuntimeError as e:
             self.journal(f"voix : {e}")
             mots = None
+        bouche = None
+        if mots:                                                          # le mouvement des lèvres, calculé en écoutant la voix
+            try:
+                bouche = await asyncio.to_thread(levres.piste, AUDIO / f"{ident}.mp3", mots)
+            except Exception as e:                                        # sans lui, la page se débrouille avec les heures des mots
+                self.journal(f"lèvres : {e.__class__.__name__}")
         duree = (mots[-1][2] + 0.4) if mots else 0.38 * len(rep["dire"].split())
         extra = {}
         if s["type"] in ("question", "causerie"):
@@ -486,7 +492,7 @@ class Live:
         elif s["type"] == "jeu_resultat":
             extra["resultat"] = s["resultat"]
         return extra | {"type": "parle", "id": ident, "audio": f"/audio/{ident}.mp3" if mots else None, "texte": rep["dire"],
-                "mots": mots_affiches(rep["dire"], mots, self.regles), "produit": self.produit_public(rep.get("produit")),
+                "levres": bouche, "mots": mots_affiches(rep["dire"], mots, self.regles), "produit": self.produit_public(rep.get("produit")),
                 "geste": rep.get("geste", "neutre"), "situation": s["type"], "source": rep.get("source"), "duree": duree,
                 "numero": self.c["marque"].get("whatsapp", "")}
 

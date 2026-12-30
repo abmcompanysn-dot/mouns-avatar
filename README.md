@@ -10,7 +10,7 @@
 
 ## Ce qu'elle fait
 
-- **Un visage réaliste** : quatre photos d'une même personne, un maillage du visage, et la bouche suit chaque mot. Les produits défilent derrière elle.
+- **Un visage réaliste** : quatre photos d'une même personne, un maillage du visage, et des lèvres calculées en écoutant la voix, son par son (`studio/levres.py`). Les produits défilent derrière elle.
 - **Elle répond** : la question s'affiche avec le prénom, puis elle répond. Elle suit le fil (« et c'est combien ? » porte sur le produit dont on vient de parler).
 - **Elle ne fait pas semblant** : elle dit qu'elle est une IA. Quand elle ne sait pas, elle le dit et garde la question pour l'équipe.
 - **Quiz et votes** : le public écrit 1, 2 ou 3 et les résultats bougent à l'écran.
@@ -33,8 +33,8 @@ Ouvrez ensuite :
 | Adresse | À quoi elle sert |
 |---|---|
 | http://localhost:8765/ | La régie, pour vous |
-| http://localhost:8765/scene?humain | La présentatrice réaliste, à mettre dans OBS (1080 × 1920) |
-| http://localhost:8765/scene | La version dessinée, plus légère |
+| http://localhost:8765/scene | La présentatrice réaliste, à mettre dans OBS (1080 × 1920) |
+| http://localhost:8765/scene?dessin | La version dessinée, plus légère |
 
 Sans direct, un faux public fait la conversation : vous pouvez tout essayer avant de passer en ligne. Pour lire un vrai chat : `python serveur.py --tiktok votrepseudo`.
 
@@ -63,7 +63,7 @@ Pour le visage d'une vraie personne, il faut son accord écrit.
 ```
 chat du direct ──► sources.py ──► serveur.py ──► cerveau.py       (que dire ?)
                                       │          conversation.py  (messages simples, quiz, votes)
-                                      ├──► voix.py ──► audio + minutage des mots
+                                      ├──► voix.py ──► audio + minutage des mots ──► levres.py  (mouvement de la bouche)
                                       └──► WebSocket ──► scene.html (OBS)  et  regie.html (l'équipe)
                                                              └──► humain.js  (visage : WebGL)
 ```

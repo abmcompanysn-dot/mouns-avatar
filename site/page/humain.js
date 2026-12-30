@@ -56,9 +56,9 @@ const bP = {}; for (const n of ["ferme", "a", "o", "e"]) bP[n] = tampon(new Floa
 const bPau = tampon(new Float32Array(M.paupieres)), bAl = tampon(new Float32Array(M.alpha.flatMap((v, i) => [v, M.alphaYeux[i]])));
 
 /* ---------- la bouche : quelle forme à quelle heure ---------- */
-let bouche = null, geste = "neutre", finGeste = 0;
+let bouche = null, piste = null, geste = "neutre", finGeste = 0;
 addEventListener("moun-parle", e => {
-  const m = e.detail, P = [[0, "-"]];
+  const m = e.detail, P = [[0, "-"]]; piste = m.levres || null;   // piste : calculée par studio/levres.py en écoutant la voix
   (m.mots || []).forEach(([w, d, f], i) => {
     const s = sons(w), poids = s.map(x => "AEIOU".includes(x) ? 1.6 : 1), total = poids.reduce((a, b) => a + b, 0); let acc = 0;
     s.forEach((x, k) => { P.push([d + (f - d) * (acc + poids[k] / 2) / total, x]); acc += poids[k]; });
@@ -67,6 +67,8 @@ addEventListener("moun-parle", e => {
   bouche = P.sort((a, b) => a[0] - b[0]); geste = m.geste || "neutre"; finGeste = performance.now() + (m.duree || 4) * 1000;
 });
 function forme(t) {
+  if (piste) { const x = Math.max(0, t) * piste.ips, i = Math.floor(x), k = x - i, v = piste.v;
+    return [0, 1, 2].map(j => ((v[i * 3 + j] || 0) * (1 - k) + (v[i * 3 + 3 + j] || 0) * k) / 100); }
   if (!bouche || t <= 0 || t >= bouche.at(-1)[0]) return FORMES["-"];
   let i = 1; while (bouche[i][0] < t) i++;
   const [t0, a] = bouche[i - 1], [t1, b] = bouche[i], x = Math.min(1, (t - t0) / Math.max(.001, t1 - t0)), k = x * x * (3 - 2 * x);
@@ -79,8 +81,8 @@ let clin = 0, prochainClin = 1500, prochainRegard = 0, voix = 0, derniere = 0;
 export function image_(t) {
   const { lecteur, niveau } = window.moun, parle = !lecteur.paused, n = parle ? Math.min(1, niveau() * 8) : 0;
   voix += (n - voix) * (n > voix ? .6 : .25);
-  const f = window.moun.essai || (parle ? forme(lecteur.currentTime + .03).map(v => v * (.45 + .55 * Math.min(1, voix * 1.6))) : [0, 0, 0]);
-  for (let i = 0; i < 3; i++) w[i] += (f[i] - w[i]) * .62;
+  const f = window.moun.essai || (!parle ? [0, 0, 0] : piste ? forme(lecteur.currentTime) : forme(lecteur.currentTime + .03).map(v => v * (.45 + .55 * Math.min(1, voix * 1.6))));
+  for (let i = 0; i < 3; i++) w[i] += (f[i] - w[i]) * (piste && parle ? .88 : .62);
   if (t > prochainClin) { clin = 1; prochainClin = t + (Math.random() < .15 ? 380 : 2300 + Math.random() * 3600); }
   clin = Math.max(0, clin - .2);
   if (t > prochainRegard) {                                  // de petits mouvements de tête, plus vifs quand elle parle

@@ -6,7 +6,7 @@ R = Path(__file__).resolve().parent.parent
 APP, SITE = R / "live/avatar-ia", R / "site"
 sys.path[:0] = [str(APP), str(R)]
 import serveur  # noqa: E402
-from studio import chartes, polices, voix  # noqa: E402
+from studio import chartes, levres, polices, voix  # noqa: E402
 
 QUIZ = {"sorte": "quiz", "question": "En 1947, qu'a-t-on trouvé coincé dans un ordinateur de Harvard ?",
         "choix": ["Une pièce de monnaie", "Un papillon de nuit", "Une clé"], "duree": 40}
@@ -36,7 +36,7 @@ async def main():
     async def clip(cle, texte, geste, plus):
         mots = await voix.en_direct(serveur.prononcer(texte, a["prononciation"]), SITE / "audio" / f"{cle}.mp3", a["debit"], a["hauteur"], a["voix"])
         m = {"type": "parle", "id": cle, "audio": f"/audio/{cle}.mp3", "texte": texte, "geste": geste, "situation": "impose",
-             "mots": serveur.mots_affiches(texte, mots, a["prononciation"]), "duree": round(mots[-1][2] + .4, 2)}
+             "levres": levres.piste(SITE / "audio" / f"{cle}.mp3", mots), "mots": serveur.mots_affiches(texte, mots, a["prononciation"]), "duree": round(mots[-1][2] + .4, 2)}
         if "q" in plus:
             m |= {"situation": "causerie" if plus.get("causerie") else "question", "public": {"prenom": "Visiteur", "texte": plus["q"]}}
         if "jeu" in plus:
@@ -70,7 +70,7 @@ parent.postMessage("scene-prete", location.origin);'''
         shutil.copyfile(APP / p["image"].lstrip("/"), SITE / p["image"].lstrip("/"))
     s, n = re.subn(r"^connecter\(\);$", lambda _: pont, s, flags=re.M)
     assert n == 1
-    s = s.replace('if (new URLSearchParams(location.search).has("humain")) import', "import")
+    s = s.replace('if (!new URLSearchParams(location.search).has("dessin")) import', "import")
     s = s.replace('$("#son").style.display = "grid"', "void 0").replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
     (SITE / "scene.html").write_text(s, encoding="utf-8", newline="\n")
     print({k: v["duree"] for k, v in clips.items()})

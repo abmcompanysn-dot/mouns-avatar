@@ -130,7 +130,7 @@
     <h2>Comment elle est faite</h2>
     <dl>
       <dt>Serveur</dt><dd>Python, asyncio, aiohttp, WebSocket</dd>
-      <dt>Scène</dt><dd>Quatre photos, un maillage du visage et WebGL : les lèvres suivent chaque mot, les produits défilent derrière</dd>
+      <dt>Scène</dt><dd>Quatre photos, un maillage du visage et WebGL : une bibliothèque Python écoute la voix et place chaque son sur les lèvres</dd>
       <dt>Voix</dt><dd>Synthèse neuronale en français, chaque mot minuté pour les sous-titres</dd>
       <dt>Réponses</dt><dd>Compréhension locale du français, complétée par un modèle de langage</dd>
       <dt>Diffusion</dt><dd>OBS Studio ou TikTok LIVE Studio, sans carte graphique dédiée</dd>
@@ -148,7 +148,7 @@ cd mouns-avatar
 pip install -r requirements.txt</pre></li>
       <li><h3>La réveiller</h3><pre>cd live/avatar-ia
 python serveur.py --tiktok ""</pre></li>
-      <li><h3>La regarder</h3><p>La présentatrice : <code>localhost:8765/scene?humain</code>. Vos commandes : <code>localhost:8765</code>.</p></li>
+      <li><h3>La regarder</h3><p>La présentatrice : <code>localhost:8765/scene</code>. Vos commandes : <code>localhost:8765</code>.</p></li>
       <li><h3>La mettre dans OBS</h3><p>Source « Navigateur », 1080 × 1920, puis cochez « Contrôler l'audio via OBS ».</p></li>
     </ol>
   </div></section>

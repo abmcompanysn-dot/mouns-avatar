@@ -824,8 +824,8 @@ connecter();
 requestAnimationFrame(boucle);
 </script>
 <script type="module">
-  // ?humain dans l'adresse : la présentatrice réaliste (photo animée, lèvres)
-  if (new URLSearchParams(location.search).has("humain")) import("/page/humain.js");
+  // la présentatrice réaliste (photo animée, lèvres) ; ?dessin dans l'adresse : la version dessinée, plus légère
+  if (!new URLSearchParams(location.search).has("dessin")) import("/page/humain.js");
 </script>
 </body>
 </html>
