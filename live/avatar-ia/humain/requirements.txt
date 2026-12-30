@@ -1,0 +1,7 @@
+numpy
+scipy
+pillow
+opencv-python
+mediapipe
+rembg
+onnxruntime

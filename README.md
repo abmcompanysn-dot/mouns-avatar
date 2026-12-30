@@ -1,30 +1,62 @@
-# Moun's, l'avatar IA qui anime des directs
+# Moun's : avatar IA pour live TikTok, YouTube et Facebook
 
-Moun's présente, accueille les gens par leur prénom, répond aux questions du chat et lance des quiz, en direct sur TikTok, YouTube ou Facebook. Elle est conçue par **ABMCY**, le département numérique de **MAHU** (Dakar).
+[![Moun's, présentatrice IA](site/partage.jpg)](https://avatar.abmcy.com)
 
-**Démonstration : [avatar.abmcy.com](https://avatar.abmcy.com)**
+**Une présentatrice IA réaliste qui anime vos directs** : elle parle, bouge les lèvres, accueille les gens par leur prénom, répond aux questions du chat et lance des quiz. Sans carte graphique, sur un PC ordinaire.
 
-> **Code consultable, pas libre.** Toute utilisation commerciale, revente ou redistribution demande l'accord écrit de MAHU. Voir [LICENSE](LICENSE).
-> *Source-available, not open source: no commercial use without written permission.*
+**[Essayer la démonstration](https://avatar.abmcy.com)** · [Installer](#installer) · [Créer votre visage](#mettre-votre-propre-visage) · [Contribuer](CONTRIBUTING.md)
+
+*Moun's is a realistic, real-time AI presenter for TikTok / YouTube / Facebook live streams: lip-synced photo avatar in WebGL, French speech, chat replies, quizzes and polls. Runs on an ordinary laptop, no GPU needed.*
 
 ## Ce qu'elle fait
 
-- **Répond aux questions** : la question s'affiche avec le prénom, puis elle répond. Elle suit le fil (« et c'est combien ? » porte sur le produit dont on vient de parler).
-- **Ne fait pas semblant** : elle dit qu'elle est une IA. Quand elle ne sait pas, elle le dit et garde la question pour l'équipe.
-- **Rebondit** sur une ville, un métier, un compliment.
-- **Lance des quiz et des votes** : le public écrit 1, 2 ou 3 et les résultats bougent à l'écran.
-- **Obéit à la régie** : pause, phrase imposée, changement de sujet, produit à montrer.
+- **Un visage réaliste** : quatre photos d'une même personne, un maillage du visage, et la bouche suit chaque mot. Les produits défilent derrière elle.
+- **Elle répond** : la question s'affiche avec le prénom, puis elle répond. Elle suit le fil (« et c'est combien ? » porte sur le produit dont on vient de parler).
+- **Elle ne fait pas semblant** : elle dit qu'elle est une IA. Quand elle ne sait pas, elle le dit et garde la question pour l'équipe.
+- **Quiz et votes** : le public écrit 1, 2 ou 3 et les résultats bougent à l'écran.
+- **Vous gardez la main** depuis la régie : pause, phrase imposée, changement de sujet, produit à montrer.
 
-## Techniques
+## Installer
 
-| Partie | Technique |
+Il faut [Python 3.12](https://www.python.org/downloads/), [Git](https://git-scm.com/downloads) et Internet (pour la voix).
+
+```
+git clone https://github.com/abmcompanysn-dot/mouns-avatar.git
+cd mouns-avatar
+pip install -r requirements.txt
+cd live/avatar-ia
+python serveur.py --tiktok ""
+```
+
+Ouvrez ensuite :
+
+| Adresse | À quoi elle sert |
 |---|---|
-| Serveur | Python 3.12, asyncio, aiohttp, WebSocket |
-| Scène | HTML, CSS, SVG animé, Canvas 2D, Web Audio (les lèvres et l'onde suivent la voix), sans framework |
-| Voix | Synthèse neuronale, avec le minutage de chaque mot pour les sous-titres |
-| Réponses | Compréhension locale du français + modèle de langage (API Groq, facultatif) |
-| Chat | TikTok, YouTube, Facebook |
-| Diffusion | OBS Studio ou TikTok LIVE Studio |
+| http://localhost:8765/ | La régie, pour vous |
+| http://localhost:8765/scene?humain | La présentatrice réaliste, à mettre dans OBS (1080 × 1920) |
+| http://localhost:8765/scene | La version dessinée, plus légère |
+
+Sans direct, un faux public fait la conversation : vous pouvez tout essayer avant de passer en ligne. Pour lire un vrai chat : `python serveur.py --tiktok votrepseudo`.
+
+**Dans OBS** : ajoutez une source « Navigateur » avec l'adresse de la scène, largeur 1080, hauteur 1920, et cochez « Contrôler l'audio via OBS ».
+
+**Réponses plus riches (facultatif)** : mettez une clé [Groq](https://console.groq.com) dans la variable d'environnement `GROQ_API_KEY`. Jamais dans un fichier du projet. Autres variables : `YOUTUBE_API_KEY`, et `MOUNS_MOT_DE_PASSE` dès que le serveur est accessible depuis Internet.
+
+## Mettre vos produits et votre texte
+
+Dans `live/avatar-ia/` : `produits.json` (produits, prix, images), `config.json` (nom, voix, sujets), `prompt.md` (personnalité), `phrases.json` (phrases prêtes), `mots-interdits.txt`.
+
+## Mettre votre propre visage
+
+Il faut quatre photos de la **même** personne, même cadrage, 1080 × 1920 : bouche fermée, « A », « OU », « É ». Elles vont dans `live/avatar-ia/humain/source/`, puis :
+
+```
+pip install -r live/avatar-ia/humain/requirements.txt
+python live/avatar-ia/humain/preparer_photos.py
+python live/avatar-ia/humain/construire_humain.py
+```
+
+Pour le visage d'une vraie personne, il faut son accord écrit.
 
 ## Comment ça marche
 
@@ -33,24 +65,21 @@ chat du direct ──► sources.py ──► serveur.py ──► cerveau.py   
                                       │          conversation.py  (messages simples, quiz, votes)
                                       ├──► voix.py ──► audio + minutage des mots
                                       └──► WebSocket ──► scene.html (OBS)  et  regie.html (l'équipe)
+                                                             └──► humain.js  (visage : WebGL)
 ```
 
-## L'essayer chez soi (usage personnel)
+Python 3.12, asyncio, aiohttp, WebSocket ; HTML, CSS, WebGL, SVG, Canvas et Web Audio, sans framework.
 
-```
-pip install -r requirements.txt
-cd live/avatar-ia
-python serveur.py --tiktok ""
-```
+## Contribuer
 
-Régie : http://localhost:8765/ · Scène : http://localhost:8765/scene. Sans direct, un faux public fait la conversation.
+Une idée, un bug, une langue à ajouter ? Lisez [CONTRIBUTING.md](CONTRIBUTING.md). Chaque proposition est relue avant d'entrer dans le projet.
 
-Variables facultatives, jamais dans un fichier du dépôt : `GROQ_API_KEY`, `YOUTUBE_API_KEY`, `MOUNS_MOT_DE_PASSE` (à mettre dès que le serveur est accessible depuis Internet).
+## Licence
 
-La version 3D n'est pas publiée ici.
+[PolyForm Noncommercial 1.0.0](LICENSE). Vous pouvez installer, modifier, améliorer et partager Moun's **pour un usage non commercial** (apprendre, tester, école, association). Pour un usage commercial, y compris vendre pendant un direct, il faut l'accord de MAHU : support@abmcy.com.
 
-## Avoir le vôtre
+Le nom « Moun's », les noms et logos de MAHU et ABMCY et leurs produits ne sont pas couverts : mettez les vôtres. Éléments de tiers : [TIERS.md](TIERS.md).
 
-Votre nom, vos couleurs, votre voix, vos produits : [WhatsApp +221 76 904 79 99](https://wa.me/221769047999) ou support@abmcy.com.
+## Avoir le vôtre, installé pour vous
 
-© 2026 MAHU. Tous droits réservés.
+[WhatsApp +221 76 904 79 99](https://wa.me/221769047999) ou support@abmcy.com. Conçu à Dakar par **ABMCY**, le département numérique de **MAHU**.

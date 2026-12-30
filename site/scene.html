@@ -193,12 +193,36 @@
   #scene.trois-d #plaque { left: auto; right: 40px; top: 470px; width: 230px; }
   #scene.trois-d #accueils { left: 40px; top: 470px; }
   #scene.trois-d .accueil { max-width: 400px; }
-  @media (prefers-reduced-motion: reduce) { .tourne, #balayage, .direct i { animation: none; } }
+  /* Moun's en présentatrice réaliste (page/humain.js, ?humain) : le mur de produits défile derrière elle */
+  #humain, #mur { position: absolute; display: none; }
+  #scene.humaine #humain { display: block; left: 0; top: 190px; width: 1080px; height: 1920px; transition: transform 1s cubic-bezier(.2,.8,.2,1); transform-origin: 50% 40%; }
+  #scene.humaine.avec-produit #humain, #scene.humaine.avec-jeu #humain { transform: translateX(-285px); }
+  #scene.humaine #avatar, #scene.humaine #fond { display: none; }
+  #scene.humaine { background: linear-gradient(180deg, #0b1512, #14201b 60%, #0a0f0d); }
+  #scene.humaine #mur { display: grid; inset: 0; grid-template-columns: repeat(3, 1fr); gap: 26px; padding: 0 26px; overflow: hidden; }
+  #scene.humaine #mur::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,10,9,.94) 0, rgba(5,10,9,.72) 24%, rgba(5,10,9,.18) 36%, rgba(5,10,9,.3) 62%, rgba(5,10,9,.92) 84%); }
+  #mur .colonne { display: grid; gap: 26px; align-content: start; animation: monter 70s linear infinite; }
+  #mur .colonne:nth-child(2) { animation-duration: 92s; animation-direction: reverse; } #mur .colonne:nth-child(3) { animation-duration: 80s; }
+  @keyframes monter { to { transform: translateY(calc(-50% - 13px)); } }
+  #mur figure { overflow: hidden; border-radius: 16px; background: #10231c; box-shadow: 0 0 0 1.5px rgba(212,166,74,.35); }
+  #mur img { display: block; width: 100%; height: 250px; object-fit: cover; }
+  #mur figcaption { padding: 14px 16px 16px; font: 700 23px/1.2 var(--hud); color: var(--blanc); }
+  #mur figcaption b { display: block; margin-top: 6px; font: 700 20px/1.2 var(--texte); color: var(--or-clair); }
+  #scene.humaine #plaque { left: 60px; right: 60px; top: 1148px; width: auto; display: flex; align-items: center; gap: 22px; z-index: 4; }
+  #scene.humaine.avec-produit #plaque, #scene.humaine.avec-jeu #plaque { opacity: 1; }
+  #scene.humaine.avec-produit #produit { max-height: 660px; }
+  #scene.humaine #plaque span { margin: 0; } #scene.humaine #plaque em { display: none; } #scene.humaine #contact { margin: 0 0 0 auto; background: rgba(6,40,24,.92); }
+  #scene.humaine .sujet h1, #scene.humaine .sujet small { text-shadow: 0 3px 18px #000; }
+  #scene.humaine #accueils { top: 470px; }
+  #scene.humaine #paroles { background: linear-gradient(180deg, rgba(7,18,15,.93), rgba(4,10,9,.93)); }
+  @media (prefers-reduced-motion: reduce) { #mur .colonne, .tourne, #balayage, .direct i { animation: none; } }
 </style>
 </head>
 <body>
 <div id="scene">
   <canvas id="fond" width="1080" height="1920"></canvas>
+  <div id="mur" aria-hidden="true"></div>
+  <canvas id="humain" width="1080" height="1920" aria-label="Moun's, présentatrice IA"></canvas>
   <canvas id="avatar3d" width="1080" height="1050" aria-label="Moun's, avatar IA en 3D"></canvas>
 
   <div class="haut">
@@ -667,8 +691,10 @@ function boucle(t) {
   if (t - derniere < 31) return;
   const retard = Math.min(15, (t - derniere) / 33.3);
   derniere = t;
-  vivre(t); fond(t); effets(retard);
-  if (!scene.classList.contains("trois-d")) halo(t);
+  const humaine = scene.classList.contains("humaine");
+  vivre(t); effets(retard);
+  if (!humaine) fond(t);
+  if (!humaine && !scene.classList.contains("trois-d")) halo(t);
   if (finJeu) {
     const s = Math.max(0, Math.ceil((finJeu - performance.now()) / 1000)), b = $("#jeu header b");
     if (b.textContent !== String(s)) { b.textContent = s; b.classList.toggle("presse", s <= 5); }
@@ -676,6 +702,21 @@ function boucle(t) {
 }
 const etiquettes = ["Sujet du direct", "Pose ta question, je te réponds"];
 setInterval(() => { etiquettes.reverse(); $(".sujet small").textContent = etiquettes[0]; }, 8000);
+
+/* ---------- mur de produits (présentatrice réaliste) ---------- */
+function remplirMur(produits) {
+  const avec = produits.filter(p => p && p.image);
+  if (!avec.length) return;
+  $("#mur").replaceChildren(...[0, 1, 2].map(c => {
+    const col = document.createElement("div"); col.className = "colonne";
+    const lot = avec.map((_, i) => avec[(i + c * 3) % avec.length]);
+    for (const p of [...lot, ...lot]) {                               // deux fois la même suite : la boucle ne se voit pas
+      const f = document.createElement("figure"), i = new Image(), t = document.createElement("figcaption"), b = document.createElement("b");
+      i.src = p.image; i.alt = ""; t.textContent = p.nom; b.textContent = p.prix || ""; t.append(b); f.append(i, t); col.append(f);
+    }
+    return col;
+  }));
+}
 
 /* ---------- messages du serveur ---------- */
 function accueillir(prenom, nb, etiquette = "BIENVENUE", note = false) {
@@ -758,6 +799,7 @@ function connecter() {
     if (m.type === "etat") {
       $("#sujet").textContent = m.theme; $("#marque").textContent = (m.marque && m.marque.nom) || "ABMCY";
       if (m.marque && m.marque.logo) { $("#marque-logo").src = m.marque.logo; $("#marque-logo").classList.add("mot"); $("#marque").hidden = true; }
+      if (m.produits && !$("#mur").children.length) remplirMur(m.produits);
       const nom = m.avatar_affiche || m.avatar || "Moun's";
       $("#plaque b").textContent = nom.toUpperCase(); $("#paroles").dataset.nom = nom;
       if (m.avatar_role) $("#role").textContent = m.avatar_role;
@@ -787,8 +829,13 @@ window.demo = m => { if (audioCtx.state === "suspended") audioCtx.resume();
 $("#marque-logo").src = "/logos/mahu-logo-blanc.png"; $("#marque-logo").classList.add("mot"); $("#marque").hidden = true;
 $("#plaque em").hidden = true; $("#plaque em").style.display = "none";
 $("#sujet").textContent = "Un avatar qui répond en direct"; $(".pastille.direct").lastChild.textContent = "Démo";
+remplirMur([{"nom": "Cartes de visite NFC Mahu", "image": "/images/mahucards-pc.jpg", "prix": "Dès 13 900 FCFA la carte"}, {"nom": "MAHU Émotion+", "image": "/images/emotion.jpg", "prix": "Prix sur emotion.mahu.cards"}, {"nom": "ABMCY Core, votre site", "image": "/images/core-pc.jpg", "prix": "Ça commence gratuitement"}, {"nom": "Applications et logiciels sur mesure", "image": "/images/pilote-pc.jpg", "prix": "Sur devis"}, {"nom": "Ordinateur Mahu", "image": "/images/mahupc-pc.jpg", "prix": "En précommande"}, {"nom": "Mahu IA", "image": "/images/mahuia-pc.jpg", "prix": "Sur ai.mahu.cards"}, {"nom": "DIARRA", "image": "/images/diarra-pc.jpg", "prix": "Conditions sur diarra.app"}, {"nom": "Yes.abmcy, la messagerie", "image": "/images/yes-pc.jpg", "prix": "Sur yes.abmcy.com"}]);
 parent.postMessage("scene-prete", location.origin);
 requestAnimationFrame(boucle);
+</script>
+<script type="module">
+  // ?humain dans l'adresse : la présentatrice réaliste (photo animée, lèvres)
+  import("/page/humain.js");
 </script>
 </body>
 </html>

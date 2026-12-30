@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moun's, l'avatar IA qui anime vos directs</title>
-<meta name="description" content="Moun's présente vos produits, répond aux questions et lance des quiz en direct sur TikTok, YouTube et Facebook. Parlez-lui, elle vous répond.">
+<title>Avatar IA pour live TikTok : Moun's, présentatrice virtuelle réaliste</title>
+<meta name="description" content="Une présentatrice IA réaliste qui parle, bouge les lèvres et répond au chat de vos lives TikTok, YouTube et Facebook. Démo gratuite et code sur GitHub.">
 <link rel="canonical" href="https://avatar.abmcy.com/">
-<meta property="og:title" content="Moun's, l'avatar IA qui anime vos directs">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Moun's, l'avatar IA réaliste qui anime vos directs">
 <meta property="og:description" content="Parlez-lui, elle vous répond. Conçue par ABMCY, le département numérique de MAHU.">
 <meta property="og:image" content="https://avatar.abmcy.com/partage.jpg">
 <meta property="og:url" content="https://avatar.abmcy.com/">
@@ -64,27 +66,37 @@
   dl { margin-top: 36px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px 40px; } dt { font: 700 1rem/1.7 var(--hud); color: var(--cyan); } dd { margin: 0; color: var(--gris); }
   .licence { margin-top: 40px; color: var(--gris); }
   .fin { text-align: center; } .fin h2, .fin p { margin-inline: auto; } .fin p { margin-block: 18px 30px; color: var(--gris); } .fin .boutons { justify-content: center; }
+  pre { margin-top: 14px; padding: 18px 20px; overflow-x: auto; background: #04060c; border: 1px solid var(--trait); font: 500 .95rem/1.7 Consolas, 'Courier New', monospace; color: var(--blanc); }
+  .installer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; } .installer p { margin-top: 20px; color: var(--gris); } .installer .boutons { margin-top: 30px; }
+  .installer ol, .installer li, .installer > div { min-width: 0; } .installer ol { list-style: none; grid-template-columns: minmax(0, 1fr); padding: 0; display: grid; gap: 28px; counter-reset: n; } .installer li { counter-increment: n; } .installer li h3::before { content: counter(n) ". "; color: var(--or); }
+  .installer li p { margin-top: 8px; } .installer code { font: 500 .95em Consolas, monospace; color: var(--cyan); }
+  .faq { margin-top: 32px; } .faq details { border-top: 1px solid var(--trait); padding: 6px 0; } .faq summary { padding: 14px 0; font: 700 1.1rem/1.35 var(--hud); cursor: pointer; } .faq p { padding-bottom: 16px; color: var(--gris); }
   footer { border-top: 1px solid var(--trait); padding-block: 28px; color: var(--gris); font-size: .92rem; }
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; gap: 40px; padding-block: 12px 64px; } section { padding-block: 60px; }
-    .deroule > div, .deux { grid-template-columns: 1fr; } .deux { gap: 48px; } header nav a:not(:last-child) { display: none; }
+    .deroule > div, .deux, .installer { grid-template-columns: minmax(0, 1fr); } .installer { gap: 36px; } .direct { order: -1; } .deux { gap: 48px; } header nav a:not(.git) { display: none; }
     dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 14px; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"SoftwareSourceCode","name":"Moun's, avatar IA pour live","description":"Présentatrice IA réaliste qui parle, bouge les lèvres et répond au chat des lives TikTok, YouTube et Facebook.","url":"https://avatar.abmcy.com/","codeRepository":"https://github.com/abmcompanysn-dot/mouns-avatar","programmingLanguage":["Python","JavaScript"],"runtimePlatform":"Python 3.12","license":"https://polyformproject.org/licenses/noncommercial/1.0.0","inLanguage":"fr","image":"https://avatar.abmcy.com/partage.jpg","author":{"@id":"#mahu"}},
+{"@type":"Organization","@id":"#mahu","name":"MAHU","url":"https://mahu.cards","department":{"@type":"Organization","name":"ABMCY","url":"https://abmcy.com"}}]}
+</script>
 </head>
 <body>
 <header class="large">
   <a href="/" aria-label="Moun's par MAHU"><img src="/logos/mahu-logo-blanc.png" alt="MAHU"></a>
-  <nav><a href="#direct">En direct</a><a href="#technique">Technique</a><a href="https://wa.me/221769047999">WhatsApp</a></nav>
+  <nav><a href="#direct">En direct</a><a href="#installer">Installer</a><a class="git" href="https://github.com/abmcompanysn-dot/mouns-avatar">Code sur GitHub</a><a href="https://wa.me/221769047999">WhatsApp</a></nav>
 </header>
 
 <main>
   <div class="hero large">
     <div class="texte">
-      <h1>Elle fait vos directs. Elle répond vraiment.</h1>
-      <p>Moun's est un avatar IA. Elle présente vos produits sur TikTok, YouTube et Facebook, accueille les gens par leur prénom et répond à leurs questions, sans que vous passiez devant la caméra.</p>
-      <div class="boutons"><a class="btn or" href="https://wa.me/221769047999?text=Bonjour%2C%20je%20voudrais%20un%20avatar%20comme%20Moun%27s">Demander mon avatar</a><button class="btn nu" id="reveiller">Écouter Moun's</button></div>
+      <h1>L'avatar IA qui fait vos directs et répond vraiment.</h1>
+      <p>Son visage a été inventé par ordinateur. Moun's présente vos produits sur TikTok, YouTube et Facebook, accueille les gens par leur prénom et répond à leurs questions, sans que vous passiez devant la caméra.</p>
+      <div class="boutons"><button class="btn or" id="reveiller">Écouter Moun's</button><a class="btn nu" href="https://github.com/abmcompanysn-dot/mouns-avatar">Voir le code sur GitHub</a></div>
     </div>
     <div class="direct" id="demo">
       <div class="ecran"><iframe src="/scene" title="Moun's en démonstration" tabindex="-1" allow="autoplay"></iframe></div>
@@ -118,12 +130,39 @@
     <h2>Comment elle est faite</h2>
     <dl>
       <dt>Serveur</dt><dd>Python, asyncio, aiohttp, WebSocket</dd>
-      <dt>Scène</dt><dd>HTML, SVG animé, Canvas 2D et Web Audio : la bouche et l'onde de lumière suivent la voix</dd>
+      <dt>Scène</dt><dd>Quatre photos, un maillage du visage et WebGL : les lèvres suivent chaque mot, les produits défilent derrière</dd>
       <dt>Voix</dt><dd>Synthèse neuronale en français, chaque mot minuté pour les sous-titres</dd>
       <dt>Réponses</dt><dd>Compréhension locale du français, complétée par un modèle de langage</dd>
       <dt>Diffusion</dt><dd>OBS Studio ou TikTok LIVE Studio, sans carte graphique dédiée</dd>
     </dl>
-    <p class="licence">Le code se consulte sur <a href="https://github.com/abmcompanysn-dot/mouns-avatar">GitHub</a>. Il n'est pas libre de droits : l'utiliser pour une activité commerciale, le revendre ou le redistribuer demande l'accord écrit de MAHU.</p>
+</div></section>
+
+  <section id="installer"><div class="large installer">
+    <div><h2>Installez-la sur votre ordinateur</h2>
+      <p>Il faut <a href="https://www.python.org/downloads/">Python 3.12</a>, <a href="https://git-scm.com/downloads">Git</a> et Internet. Un faux public discute avec elle : vous essayez tout avant votre premier direct.</p>
+      <p>Le code est ouvert pour apprendre, tester et améliorer. Pour vendre avec, il faut l'accord de MAHU.</p>
+      <div class="boutons"><a class="btn or" href="https://github.com/abmcompanysn-dot/mouns-avatar">Ouvrir GitHub</a></div></div>
+    <ol>
+      <li><h3>Récupérer le code</h3><pre>git clone https://github.com/abmcompanysn-dot/mouns-avatar.git
+cd mouns-avatar
+pip install -r requirements.txt</pre></li>
+      <li><h3>La réveiller</h3><pre>cd live/avatar-ia
+python serveur.py --tiktok ""</pre></li>
+      <li><h3>La regarder</h3><p>La présentatrice : <code>localhost:8765/scene?humain</code>. Vos commandes : <code>localhost:8765</code>.</p></li>
+      <li><h3>La mettre dans OBS</h3><p>Source « Navigateur », 1080 × 1920, puis cochez « Contrôler l'audio via OBS ».</p></li>
+    </ol>
+  </div></section>
+
+  <section id="contribuer"><div class="large deux">
+    <div><h2>Améliorez-la avec nous</h2><p>Un bug, une langue, une meilleure réponse : proposez-le sur GitHub. Vous travaillez sur votre copie, et chaque proposition est relue avant d'entrer dans le projet.</p>
+      <p><a href="https://github.com/abmcompanysn-dot/mouns-avatar/blob/main/CONTRIBUTING.md">Lire le guide de contribution</a></p></div>
+    <div><h2>Questions fréquentes</h2><div class="faq">
+      <details><summary>Faut-il une carte graphique ?</summary><p>Non. Un ordinateur portable ordinaire suffit : le visage est animé par le navigateur.</p></details>
+      <details><summary>Est-ce une vraie personne ?</summary><p>Non. Son visage a été créé par une IA et n'appartient à personne. Sa voix est une voix de synthèse.</p></details>
+      <details><summary>Puis-je mettre mon propre visage ?</summary><p>Oui, avec quatre photos prises de face : bouche fermée, « A », « OU », « É ». Pour le visage de quelqu'un d'autre, il faut son accord écrit.</p></details>
+      <details><summary>TikTok accepte-t-il un avatar IA en live ?</summary><p>Un contenu réaliste créé par IA doit être signalé : « Avatar IA » reste donc affiché. Les lives de vente TikTok Shop ont des règles plus strictes. Relisez les règles de TikTok avant de commencer.</p></details>
+      <details><summary>Est-ce gratuit ?</summary><p>Oui pour un usage non commercial. Pour vendre avec, écrivez à <a href="mailto:support@abmcy.com">support@abmcy.com</a>.</p></details>
+    </div></div>
   </div></section>
 
   <section class="fin"><div class="large">

@@ -17,8 +17,8 @@ CLIPS = {
     "avatar": ("Oui ! MAHU peut créer un avatar comme moi pour toi : ton nom, tes couleurs, une voix au choix et tes produits, "
                "pour tes directs sur TikTok, YouTube ou Facebook. C'est sur devis, sur WhatsApp.", "enthousiaste",
                {"q": "Je peux avoir un avatar comme toi ?"}),
-    "humain": ("Non, je suis une intelligence artificielle, et je le dis toujours. Pas de caméra, pas de comédienne : ma voix est une "
-               "voix de synthèse. Mais je lis vraiment les messages, et je réponds.", "sourire", {"q": "Tu es une vraie personne ?"}),
+    "humain": ("Non, je suis une intelligence artificielle, et je le dis toujours. Mon visage a été inventé par ordinateur, et ma voix "
+               "est une voix de synthèse. Mais je lis vraiment les messages, et je réponds.", "sourire", {"q": "Tu es une vraie personne ?"}),
     "couture": ("La couture, quel beau métier ! Imagine tes modèles en photo sur ton propre site : la cliente choisit, elle commande, "
                 "même quand ton atelier est fermé.", "coeur", {"q": "Je suis couturière", "causerie": True}),
     "quiz": ("Petit quiz ! En 1947, qu'a-t-on trouvé coincé dans un ordinateur de Harvard ? Un : une pièce de monnaie. Deux : un "
@@ -58,9 +58,19 @@ window.demo = m => { if (audioCtx.state === "suspended") audioCtx.resume();
 $("#marque-logo").src = "/logos/mahu-logo-blanc.png"; $("#marque-logo").classList.add("mot"); $("#marque").hidden = true;
 $("#plaque em").hidden = true; $("#plaque em").style.display = "none";
 $("#sujet").textContent = "Un avatar qui répond en direct"; $(".pastille.direct").lastChild.textContent = "Démo";
+remplirMur(PRODUITS);
 parent.postMessage("scene-prete", location.origin);'''
+    produits = [p for p in json.loads((APP / "produits.json").read_text(encoding="utf-8")) if p.get("image")]
+    pont = pont.replace("PRODUITS", json.dumps([{k: p.get(k, "") for k in ("nom", "image", "prix")} for p in produits], ensure_ascii=False))
+    shutil.copytree(APP / "page/humain", SITE / "page/humain", dirs_exist_ok=True)
+    for f in ("humain.js", "sons.js"):
+        shutil.copyfile(APP / "page" / f, SITE / "page" / f)
+    (SITE / "images").mkdir(exist_ok=True)
+    for p in produits:
+        shutil.copyfile(APP / p["image"].lstrip("/"), SITE / p["image"].lstrip("/"))
     s, n = re.subn(r"^connecter\(\);$", lambda _: pont, s, flags=re.M)
     assert n == 1
+    s = s.replace('if (new URLSearchParams(location.search).has("humain")) import', "import")
     s = s.replace('$("#son").style.display = "grid"', "void 0").replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
     (SITE / "scene.html").write_text(s, encoding="utf-8", newline="\n")
     print({k: v["duree"] for k, v in clips.items()})
