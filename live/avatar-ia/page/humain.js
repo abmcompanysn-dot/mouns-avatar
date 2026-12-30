@@ -35,7 +35,8 @@ const VISAGE = prog(`attribute vec2 pf, pa, po, pe, pp; attribute vec2 al; varyi
     vec2 p = pf * (1. - w.x - w.y - w.z) + pa * w.x + po * w.y + pe * w.z + pp * clin;
     v = max(al.x, al.y * step(.001, clin)); gl_Position = ecran(deforme(p)); }`,
   `varying vec2 uf, ua, uo, ue; varying float v; uniform vec3 w; uniform sampler2D photo, ta, to_, te;
-  void main(){ vec3 c = texture2D(photo, uf).rgb * (1. - w.x - w.y - w.z) + texture2D(ta, ua).rgb * w.x + texture2D(to_, uo).rgb * w.y + texture2D(te, ue).rgb * w.z;
+  void main(){ float s = w.x + w.y + w.z; vec3 k = w * smoothstep(.12, .5, s) / max(s, .001);   // les dents n'apparaissent que si la bouche s'ouvre vraiment
+    vec3 c = texture2D(photo, uf).rgb * (1. - k.x - k.y - k.z) + texture2D(ta, ua).rgb * k.x + texture2D(to_, uo).rgb * k.y + texture2D(te, ue).rgb * k.z;
     gl_FragColor = vec4(c * v, v); }`);
 
 const image = src => new Promise((ok, non) => { const i = new Image(); i.onload = () => ok(i); i.onerror = non; i.src = src; });

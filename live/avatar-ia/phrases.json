@@ -1,7 +1,7 @@
 {
   "_lisez_moi": "Phrases toutes prêtes de Moun's, pour chaque situation. Il en tire une au hasard sans répéter les dernières. Variables : {nom} {noms} {sujet} {avatar} {createur} {entreprise} {marque} {contact} {numero} {repondant} {salut} {quoi} {nb} {produit} {prix} {point}. Ajouter autant de phrases que voulu. Les noms s'écrivent normalement (Moun's, MAHU, ABMCY, le numéro) : la prononciation est réglée dans config.json.",
   "ouverture": [
-    "Regardez-moi bien. Je n'ai pas de visage, je n'ai pas dormi, et pourtant je vous parle en direct. Je suis {avatar}, l'intelligence artificielle de {entreprise}. Écrivez-moi quelque chose : je vous réponds.",
+    "Regardez-moi bien. Mon visage n'existe nulle part, je n'ai pas dormi, et pourtant je vous parle en direct. Je suis {avatar}, l'intelligence artificielle de {entreprise}. Écrivez-moi quelque chose : je vous réponds.",
     "{salut} ! Vous êtes en train de parler à une intelligence artificielle, en direct. Moi, c'est {avatar}. Testez-moi : posez-moi une question, n'importe laquelle sur l'informatique.",
     "Restez dix secondes. Je suis {avatar}, je suis une IA, et si vous écrivez dans le chat, je vous réponds par votre prénom. Alors, qui commence ?"
   ],

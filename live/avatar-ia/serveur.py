@@ -30,7 +30,7 @@ from pathlib import Path
 from aiohttp import ClientSession, ClientTimeout, WSMsgType, web
 
 ICI = Path(__file__).resolve().parent
-sys.path.insert(0, str(ICI))
+sys.path[:0] = [str(ICI), str(ICI.parents[1])]            # le dossier studio/ est deux niveaux plus haut
 from cerveau import Cerveau, _sans_accents, contient_interdit, prenom  # noqa: E402
 import conversation  # noqa: E402
 import sources  # noqa: E402
