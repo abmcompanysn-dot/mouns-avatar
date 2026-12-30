@@ -67,6 +67,7 @@
   .licence { margin-top: 40px; color: var(--gris); }
   .fin { text-align: center; } .fin h2, .fin p { margin-inline: auto; } .fin p { margin-block: 18px 30px; color: var(--gris); } .fin .boutons { justify-content: center; }
   pre { margin-top: 14px; padding: 18px 20px; overflow-x: auto; background: #04060c; border: 1px solid var(--trait); font: 500 .95rem/1.7 Consolas, 'Courier New', monospace; color: var(--blanc); }
+  #soutenir p { margin-block: 20px 28px; color: var(--gris); max-width: 62ch; }
   .installer { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; } .installer p { margin-top: 20px; color: var(--gris); } .installer .boutons { margin-top: 30px; }
   .installer ol, .installer li, .installer > div { min-width: 0; } .installer ol { list-style: none; grid-template-columns: minmax(0, 1fr); padding: 0; display: grid; gap: 28px; counter-reset: n; } .installer li { counter-increment: n; } .installer li h3::before { content: counter(n) ". "; color: var(--or); }
   .installer li p { margin-top: 8px; } .installer code { font: 500 .95em Consolas, monospace; color: var(--cyan); }
@@ -88,7 +89,7 @@
 <body>
 <header class="large">
   <a href="/" aria-label="Moun's par MAHU"><img src="/logos/mahu-logo-blanc.png" alt="MAHU"></a>
-  <nav><a href="#direct">En direct</a><a href="#installer">Installer</a><a class="git" href="https://github.com/abmcompanysn-dot/mouns-avatar">Code sur GitHub</a><a href="https://wa.me/221769047999">WhatsApp</a></nav>
+  <nav><a href="#direct">En direct</a><a href="#installer">Installer</a><a href="#soutenir">Soutenir</a><a class="git" href="https://github.com/abmcompanysn-dot/mouns-avatar">Code sur GitHub</a><a href="https://wa.me/221769047999">WhatsApp</a></nav>
 </header>
 
 <main>
@@ -163,6 +164,12 @@ python serveur.py --tiktok ""</pre></li>
       <details><summary>TikTok accepte-t-il un avatar IA en live ?</summary><p>Un contenu réaliste créé par IA doit être signalé : « Avatar IA » reste donc affiché. Les lives de vente TikTok Shop ont des règles plus strictes. Relisez les règles de TikTok avant de commencer.</p></details>
       <details><summary>Est-ce gratuit ?</summary><p>Oui pour un usage non commercial. Pour vendre avec, écrivez à <a href="mailto:support@abmcy.com">support@abmcy.com</a>.</p></details>
     </div></div>
+  </div></section>
+
+  <section id="soutenir"><div class="large">
+    <h2>Soutenez le projet</h2>
+    <p>Le code est public et vous pouvez l'utiliser sans payer pour un usage non commercial. Votre soutien nous aide à en publier d'autres. Le plus simple : ouvrez GitHub, connectez-vous et cliquez sur « Star », en haut à droite. Plus il y a d'étoiles, plus on trouve le projet facilement.</p>
+    <div class="boutons"><a class="btn or" href="https://github.com/abmcompanysn-dot/mouns-avatar">Mettre une étoile sur GitHub</a><a class="btn nu" href="https://wa.me/221769047999?text=Bonjour%2C%20je%20voudrais%20soutenir%20le%20projet%20Moun%27s">Faire un don : nous écrire</a></div>
   </div></section>
 
   <section class="fin"><div class="large">

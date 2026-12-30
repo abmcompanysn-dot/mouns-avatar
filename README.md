@@ -74,6 +74,14 @@ Python 3.12, asyncio, aiohttp, WebSocket ; HTML, CSS, WebGL, SVG, Canvas et Web 
 
 Une idée, un bug, une langue à ajouter ? Lisez [CONTRIBUTING.md](CONTRIBUTING.md). Chaque proposition est relue avant d'entrer dans le projet.
 
+## Soutenir le projet
+
+- **Mettez une étoile** : bouton « Star » en haut de cette page. Plus il y en a, plus on trouve le projet facilement.
+- **Contribuez** : une correction, une langue, une idée. Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Faites un don** : [écrivez-nous sur WhatsApp](https://wa.me/221769047999?text=Bonjour%2C%20je%20voudrais%20soutenir%20le%20projet%20Moun%27s).
+
+Votre soutien nous aide à publier d'autres projets.
+
 ## Licence
 
 [PolyForm Noncommercial 1.0.0](LICENSE). Vous pouvez installer, modifier, améliorer et partager Moun's **pour un usage non commercial** (apprendre, tester, école, association). Pour un usage commercial, y compris vendre pendant un direct, il faut l'accord de MAHU : support@abmcy.com.
