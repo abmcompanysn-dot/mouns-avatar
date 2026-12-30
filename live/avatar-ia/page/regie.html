@@ -12,7 +12,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 var(--t); }
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 16px 22px; border-bottom: 1px solid var(--trait);
-    position: sticky; top: 0; background: rgba(11,10,8,.94); backdrop-filter: blur(6px); z-index: 2; }
+    position: sticky; top: 0; background: #0b0a08; z-index: 2; }
   h1 { margin: 0; font: 700 20px/1 'Cinzel', Georgia, serif; letter-spacing: .06em; color: var(--or-clair); }
   .etat { display: flex; flex-wrap: wrap; gap: 8px; }
   .puce { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: var(--carte2);
@@ -67,6 +67,7 @@
     <span class="puce" id="e-lien"><i></i>Connexion…</span>
     <span class="puce" id="e-ia"><i></i>IA</span>
     <span class="puce" id="e-vus"><i></i>0 arrivées</span>
+    <span class="puce" id="e-fluide"><i></i>Aucune scène ouverte</span>
   </div>
   <div class="actions">
     <label class="bascule" title="Décoché : Moun's garde les questions pour toi et remercie la personne par son prénom."><input type="checkbox" id="auto"> Moun's répond lui-même</label>
@@ -94,6 +95,19 @@
       <input id="fb-video" inputmode="numeric" autocomplete="off" placeholder="Numéro du direct (facultatif)" style="margin-top:8px">
       <div class="ligne"><button class="principal" id="fb-brancher">Brancher Facebook</button><button id="fb-couper">Débrancher</button></div>
       <p class="aide">Le jeton reste dans la mémoire du serveur, jamais dans un fichier. Facebook ne montre pas ceux qui regardent sans écrire : Moun's accueille ceux qui commentent. L'état s'affiche dans le journal.</p>
+    </section>
+    <section>
+      <h2>Musique de fond</h2>
+      <div class="ligne" id="morceaux" style="margin-top:0"></div>
+      <label class="bascule" style="margin-top:12px;width:100%">Volume <input type="range" id="vol-musique" min="0" max="100" step="5" style="padding:0;accent-color:var(--or)"> <span id="vol-dit"></span></label>
+      <p class="aide">Elle baisse toute seule quand Moun's parle. « Douce », « Afro » et « Calme » ont été composées pour toi. Tu peux déposer un autre fichier dans studio-abmcy\live\avatar-ia\musique, mais seulement si tu as le droit de le diffuser : TikTok coupe le son des chansons protégées.</p>
+    </section>
+    <section>
+      <h2>Fluidité du direct</h2>
+      <div class="ligne" id="qualites" style="margin-top:0">
+        <button data-q="auto">Automatique</button><button data-q="belle">Belle image</button><button data-q="legere">Légère</button>
+      </div>
+      <p class="aide" id="fluide-aide">Automatique : l'image s'allège toute seule si le PC ne suit plus.</p>
     </section>
     <section>
       <h2>Annonces</h2>
@@ -148,7 +162,7 @@ const $ = s => document.querySelector(s);
 let ws, etat = {};
 const NOMS = { accueil: "accueil", question: "réponse", sujet: "sujet", produit: "produit", merci: "merci", rappel: "rappel IA", impose: "régie",
   note: "question notée", numero: "numéro", engagement: "visibilité", comment_ca_marche: "règles", qui_je_suis: "présentation",
-  ouverture: "ouverture", relance: "relance", silence_vide: "chat calme", troll: "recadrage", hors_sujet: "hors sujet", fin: "fin" };
+  ouverture: "ouverture", relance: "relance", silence_vide: "chat calme", liaison: "liaison", troll: "recadrage", hors_sujet: "hors sujet", fin: "fin" };
 const SORTES_Q = { question: "question", conseil: "conseil", numero: "numéro laissé" };
 const gardees = new Map();
 
@@ -177,7 +191,7 @@ function ordre(o, extra = {}) { ws && ws.readyState === 1 && ws.send(JSON.string
 
 function ajouter(box, el) {
   box.prepend(el);
-  while (box.children.length > 150) box.lastChild.remove();
+  while (box.children.length > 60) box.lastChild.remove();
 }
 function carte(classe, meta, texte) {
   const d = document.createElement("div");
@@ -199,6 +213,13 @@ function afficherEtat(m) {
   p.textContent = m.pause ? "Reprendre" : "Pause";
   p.className = m.pause ? "principal" : "danger";
   $("#auto").checked = m.reponses_auto;
+  document.querySelectorAll("[data-q]").forEach(b => b.classList.toggle("actif", b.dataset.q === m.qualite));
+  $("#morceaux").replaceChildren(...["", ...(m.morceaux || [])].map(f => {
+    const b = document.createElement("button"), n = f.replace(/\.\w+$/, ""); b.textContent = f ? n[0].toUpperCase() + n.slice(1) : "Aucune";
+    b.classList.toggle("actif", f === m.musique.morceau); b.onclick = () => ordre("musique", { morceau: f }); return b;
+  }));
+  if (document.activeElement !== $("#vol-musique")) $("#vol-musique").value = m.musique.volume;
+  $("#vol-dit").textContent = m.musique.volume + " %";
   if (m.repondant) $("#repondant").textContent = m.repondant;
   (m.gardees || []).forEach(carteQuestion);
   $("#themes").replaceChildren(...m.themes.map((t, i) => {
@@ -211,6 +232,16 @@ function afficherEtat(m) {
   }));
 }
 
+function afficherFluidite(l) {
+  const e = $("#e-fluide"), a = $("#fluide-aide"), pire = Math.min(...l.map(x => x.ips ?? 99));
+  e.className = "puce " + (!l.length ? "" : l.length > 1 || pire < 18 ? "ko" : pire < 25 ? "att" : "ok");
+  e.lastChild.textContent = !l.length ? "Aucune scène ouverte" : l.length > 1 ? `Scène ouverte ${l.length} fois` : l[0].ips == null ? "Mesure…" : `${l[0].ips} images/s${l[0].legere ? " (légère)" : ""}`;
+  const ou = l.map(x => `${x.ou} : ${x.ips ?? "…"} images/s${x.legere ? ", version légère" : ""}`).join(" · ");
+  a.textContent = !l.length ? "La scène n'est ouverte nulle part." :
+    l.length > 1 ? `La scène est ouverte ${l.length} fois, le PC travaille ${l.length} fois plus (${ou}). Garde une seule : OBS ou LIVE Studio, et ferme l'onglet du navigateur.` :
+    pire < 25 ? `${ou}. Le PC est trop chargé : choisis « Légère » et ferme les programmes inutiles.` : `${ou}. Tout va bien (le but est 30).`;
+}
+
 function connecter() {
   ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?role=regie`);
   ws.onopen = () => { const e = $("#e-lien"); e.className = "puce ok"; e.lastChild.textContent = "Serveur connecté"; };
@@ -218,6 +249,7 @@ function connecter() {
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.type === "etat") afficherEtat(m);
+    else if (m.type === "affichages") afficherFluidite(m.liste);
     else if (m.type === "parle") {
       const src = m.source === "ia" ? "src-ia" : m.source === "régie" ? "src-regie" : "src-prete";
       ajouter($("#dits"), carte("dit", `<span>${echap(m.h)}</span><span class="tag">${echap(NOMS[m.situation] || m.situation)}</span>
@@ -240,6 +272,8 @@ $("#eteindre").onclick = () => { if (confirm("Éteindre Moun's ? Il dit au revoi
 $("#pause").onclick = () => ordre("pause", { valeur: !etat.pause });
 $("#lancer-jeu").onclick = () => ordre("jeu");
 document.querySelectorAll("[data-annonce]").forEach(b => b.onclick = () => ordre(b.dataset.annonce));
+document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => ordre("qualite", { valeur: b.dataset.q }));
+$("#vol-musique").onchange = e => { ordre("musique", { volume: +e.target.value }); e.target.blur(); };
 $("#auto").onchange = e => ordre("reponses_auto", { valeur: e.target.checked });
 $("#dire").onclick = () => { const t = $("#texte"); if (t.value.trim()) { ordre("dire", { texte: t.value }); t.value = ""; } };
 $("#texte").addEventListener("keydown", e => { if (e.key === "Enter" && e.ctrlKey) $("#dire").click(); });

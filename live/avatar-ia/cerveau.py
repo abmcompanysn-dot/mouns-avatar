@@ -268,7 +268,7 @@ class Cerveau:
             if sorte == "metier":
                 m = DONNEES["metiers"][detail]
                 v["suite"], produit = m["dire"], m.get("produit")
-            return dire(B.tirer("causerie_" + sorte, **v), "coeur" if sorte in ("compliment", "merci") else "sourire",
+            return dire(B.tirer("causerie_" + sorte, **v), "coeur" if sorte in ("compliment", "merci", "bisou") else "sourire",
                         produit if produit in self.produits else None)
         if t == "jeu":
             j = s["jeu"]

@@ -32,6 +32,7 @@
       "dire": "bravo d'avoir osé ! Une question pour toi : quelle tâche te vole le plus de temps chaque semaine ? C'est souvent celle-là qu'on peut automatiser." }
   },
   "intentions": {
+    "bisou": ["bisou", "bisous", "bizou", "bisoux", "smack", "mouah", "mwah", "kiss", "😘", "💋", "😚", "😽"],
     "compliment": ["bravo", "trop fort", "trop forte", "waouh", "waou", "wow", "incroyable", "magnifique", "excellent", "impressionnant", "genial", "trop bien", "trop beau", "trop belle", "felicitations", "🔥", "👏", "😍"],
     "rire": ["mdr", "lol", "haha", "hahaha", "ptdr", "😂", "🤣"],
     "salam": ["salam", "salam aleykoum", "assalamou aleykoum", "salamaleykoum", "as salam"],

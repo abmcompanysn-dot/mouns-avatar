@@ -1,5 +1,5 @@
 """Fabrique la démonstration de la page web : la vraie scène, de vraies réponses de Moun's, leur voix. Usage : python outils/demo_site.py"""
-import asyncio, json, re, shutil, sys
+import asyncio, json, re, shutil, subprocess, sys
 from pathlib import Path
 
 R = Path(__file__).resolve().parent.parent
@@ -21,6 +21,7 @@ CLIPS = {
                "est une voix de synthèse. Mais je lis vraiment les messages, et je réponds.", "sourire", {"q": "Tu es une vraie personne ?"}),
     "couture": ("La couture, quel beau métier ! Imagine tes modèles en photo sur ton propre site : la cliente choisit, elle commande, "
                 "même quand ton atelier est fermé.", "coeur", {"q": "Je suis couturière", "causerie": True}),
+    "bisou": ("Oh, un bisou ! Il est arrivé pile sur ma joue. Merci ! En direct, tout le monde peut m'en envoyer un.", "coeur", {"q": "Bisou 💋", "causerie": True}),
     "quiz": ("Petit quiz ! En 1947, qu'a-t-on trouvé coincé dans un ordinateur de Harvard ? Un : une pièce de monnaie. Deux : un "
              "papillon de nuit. Trois : une clé. À toi de jouer !", "enthousiaste", {"jeu": QUIZ}),
     "gagne": ("Bravo, bien joué ! " + VERITE, "enthousiaste", {}),
@@ -34,7 +35,9 @@ async def main():
     (SITE / "audio").mkdir(parents=True, exist_ok=True)
 
     async def clip(cle, texte, geste, plus):
-        mots = await voix.en_direct(serveur.prononcer(texte, a["prononciation"]), SITE / "audio" / f"{cle}.mp3", a["debit"], a["hauteur"], a["voix"])
+        brut = R / ".travail" / f"{cle}.wav"; brut.parent.mkdir(exist_ok=True)
+        mots = await voix.en_direct_vivant(serveur.prononcer(texte, a["prononciation"]), brut, a["debit"], a["hauteur"], a["voix"])
+        await asyncio.to_thread(subprocess.run, ["ffmpeg", "-v", "error", "-y", "-i", str(brut), "-b:a", "80k", str(SITE / "audio" / f"{cle}.mp3")], check=True)
         m = {"type": "parle", "id": cle, "audio": f"/audio/{cle}.mp3", "texte": texte, "geste": geste, "situation": "impose",
              "levres": levres.piste(SITE / "audio" / f"{cle}.mp3", mots), "mots": serveur.mots_affiches(texte, mots, a["prononciation"]), "duree": round(mots[-1][2] + .4, 2)}
         if "q" in plus:
@@ -54,7 +57,7 @@ async def main():
 $("#son").remove();
 window.demo = m => { if (audioCtx.state === "suspended") audioCtx.resume();
   if (m.type === "parle") { lecteur.pause(); if (!m.public && active) questionFinie(); if (!m.jeu && !m.resultat) fermerJeu(); parler(m); }
-  else if (m.type === "votes") votes(m.comptes); };
+  else if (m.type === "votes") votes(m.comptes); else if (m.type === "reaction") reagir(m); };
 $("#marque-logo").src = "/logos/mahu-logo-blanc.png"; $("#marque-logo").classList.add("mot"); $("#marque").hidden = true;
 $("#plaque em").hidden = true; $("#plaque em").style.display = "none";
 $("#sujet").textContent = "Un avatar qui répond en direct"; $(".pastille.direct").lastChild.textContent = "Démo";

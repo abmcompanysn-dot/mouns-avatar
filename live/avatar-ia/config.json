@@ -7,7 +7,7 @@
     "role": "IA du direct · MAHU",
     "proprietaire": "l'équipe MAHU",
     "voix": "fr-FR-VivienneMultilingualNeural",
-    "debit": "+6%",
+    "debit": "+5%",
     "hauteur": "+0Hz",
     "prononciation": {
       "Moun's": "Mouns",
@@ -293,10 +293,10 @@
     "silence_vide_min": 2,
     "jaime_palier": 500,
     "suite_accueil_proba": 0.35,
-    "pause_entre_phrases_s": 0.45,
-    "preparer_avant_fin_s": 5,
+    "pause_entre_phrases_s": 0.28,
+    "preparer_avant_fin_s": 8,
     "numero_toutes_les_min": 7,
-    "engagement_toutes_les_min": 5,
+    "engagement_toutes_les_min": 3,
     "regles_toutes_les_min": 15,
     "coupures_de_suite_max": 3,
     "jeu_toutes_les_min": 4,
@@ -308,6 +308,7 @@
     "youtube_video_id": "",
     "youtube_cle_env": "YOUTUBE_API_KEY"
   },
+  "musique": {"morceau": "douce.ogg", "volume": 45},
   "port": 8765,
   "faq": [
     {

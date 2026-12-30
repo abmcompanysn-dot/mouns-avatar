@@ -17,6 +17,7 @@ import base64
 import hashlib
 import hmac
 import io
+import random
 import json
 import mimetypes
 import os
@@ -185,6 +186,11 @@ class Live:
         self.derniere_activite = maintenant
         self.palier_jaime = self.points_dits = 0
         self.clients = {"scene": set(), "regie": set()}
+        self.bisous = {}                                              # prénom -> heure de son dernier bisou
+        self.reserve, self.derniere_liaison = [], 0.0                 # phrases courtes déjà enregistrées : elles comblent un retard
+        m = c.get("musique", {})
+        self.musique = {"morceau": m.get("morceau", ""), "volume": m.get("volume", 45)}
+        self.qualite, self.mesures = "auto", {}                       # fluidité de chaque affichage de la scène
         self.fini = {}
         self.vus = 0
         self.jeux, self.dernier_jeu = conversation.Jeux(), maintenant       # quiz et votes
@@ -214,7 +220,14 @@ class Live:
                 "reponses_auto": self.reponses_auto, "ia": self.cerveau.modele if self.cerveau.ia_ok else None,
                 "ia_erreur": self.cerveau.derniere_erreur, "vus": self.vus, "accueillis": len(self.accueillis),
                 "avatar_role": self.c["avatar"].get("role", "IA du direct"), "gardees": self.gardees[-80:],
-                "repondant": self.q.get("pour", "l'équipe")}
+                "repondant": self.q.get("pour", "l'équipe"), "qualite": self.qualite, "musique": self.musique, "morceaux": self.morceaux()}
+
+    def morceaux(self):
+        """Les fichiers de musique/ (sans l'extension) : ceux du studio, et ceux que l'on y dépose."""
+        return sorted(f.name for f in (ICI / "musique").glob("*") if f.suffix.lower() in (".ogg", ".mp3", ".m4a", ".wav"))
+
+    def affichages(self):
+        return {"type": "affichages", "liste": [self.mesures[w] for w in self.clients["scene"] if w in self.mesures]}
 
     def produit_public(self, pid):
         p = next((x for x in self.produits if x["id"] == pid), None)
@@ -299,7 +312,7 @@ class Live:
         sa = _sans_accents(texte)
         sens = conversation.comprendre(texte)
         forte = "?" in texte or any(conversation._mot_exact(m, sa) for m in MOTS_QUESTION_STRICTS)
-        question = (forte and len(texte) > 6) or (identite and not (sens and sens[0] in ("compliment", "rire", "metier")))
+        question = (forte and len(texte) > 6) or (identite and not (sens and sens[0] in ("compliment", "rire", "metier", "bisou")))
         if not question and not sens and conversation.meilleure_faq(texte, self.c.get("faq", [])):
             question = True                                           # « je veux un site » sans point d'interrogation
         if question:
@@ -312,6 +325,9 @@ class Live:
             return
         if not sens and self.cerveau.ia_ok and len(texte) > 5:        # l'IA sait rebondir sur n'importe quel message
             sens = ("libre", None)
+        if sens and sens[0] == "bisou" and p and maintenant - self.bisous.get(p, 0) > 8:      # il se pose tout de suite sur sa joue
+            self.bisous[p] = maintenant
+            await self.envoyer("scene", {"type": "reaction", "sorte": "bisou", "prenom": p})
         cle = p or "?"
         attente = 45 if sens and sens[0] in ("salut", "moi", "merci", "rire") else 12
         if not p or not sens or maintenant - self.derniere_causerie.get(cle, 0) < attente:
@@ -470,20 +486,35 @@ class Live:
             self.dernier_montre = (rep["produit"], time.time())
             if s.get("nom"):
                 self.produit_de[s["nom"]] = rep["produit"]
+        return await self.enregistrer(s, rep)
+
+    async def remplir_reserve(self):
+        """Cinq phrases de liaison enregistrées d'avance, pour qu'il n'y ait jamais de blanc si Internet ralentit."""
+        while len(self.reserve) < 5:
+            try:
+                m = await self.enregistrer({"type": "liaison"}, {"dire": self.cerveau.banque.tirer("en_attendant"), "produit": None, "geste": "sourire", "source": "prête"})
+            except Exception:
+                return
+            if not m["audio"]:
+                return
+            self.reserve.append(m)
+
+    async def enregistrer(self, s, rep):
+        """La phrase choisie -> le message complet pour la scène : la voix, les lèvres, les mots."""
         a = self.c["avatar"]
         ident = uuid.uuid4().hex[:10]
         try:
-            mots = await voix.en_direct(prononcer(rep["dire"], self.regles), AUDIO / f"{ident}.mp3", a["debit"], a["hauteur"], a["voix"])
+            mots = await voix.en_direct_vivant(prononcer(rep["dire"], self.regles), AUDIO / f"{ident}.wav", a["debit"], a["hauteur"], a["voix"])
         except RuntimeError as e:
             self.journal(f"voix : {e}")
             mots = None
         bouche = None
         if mots:                                                          # le mouvement des lèvres, calculé en écoutant la voix
             try:
-                bouche = await asyncio.to_thread(levres.piste, AUDIO / f"{ident}.mp3", mots)
+                bouche = await asyncio.to_thread(levres.piste, AUDIO / f"{ident}.wav", mots)
             except Exception as e:                                        # sans lui, la page se débrouille avec les heures des mots
                 self.journal(f"lèvres : {e.__class__.__name__}")
-        duree = (mots[-1][2] + 0.4) if mots else 0.38 * len(rep["dire"].split())
+        duree = (mots[-1][2] + 0.1) if mots else 0.38 * len(rep["dire"].split())
         extra = {}
         if s["type"] in ("question", "causerie"):
             extra["public"] = {"prenom": s.get("nom"), "texte": conversation_affichable(s["texte"])}
@@ -491,7 +522,7 @@ class Live:
             extra["jeu"] = s["jeu"] | {"duree": round(duree + self.r.get("jeu_duree_s", 30), 1)}
         elif s["type"] == "jeu_resultat":
             extra["resultat"] = s["resultat"]
-        return extra | {"type": "parle", "id": ident, "audio": f"/audio/{ident}.mp3" if mots else None, "texte": rep["dire"],
+        return extra | {"type": "parle", "id": ident, "audio": f"/audio/{ident}.wav" if mots else None, "texte": rep["dire"],
                 "levres": bouche, "mots": mots_affiches(rep["dire"], mots, self.regles), "produit": self.produit_public(rep.get("produit")),
                 "geste": rep.get("geste", "neutre"), "situation": s["type"], "source": rep.get("source"), "duree": duree,
                 "numero": self.c["marque"].get("whatsapp", "")}
@@ -518,7 +549,8 @@ class Live:
             await self.envoyer("regie", self.etat())
             if self.eteindre:
                 self.arreter()
-        for f in sorted(AUDIO.glob("*.mp3"), key=lambda f: f.stat().st_mtime)[:-40]:   # garde les 40 derniers sons
+        garder = {m["audio"].rsplit("/", 1)[-1] for m in self.reserve}
+        for f in sorted((f for f in AUDIO.glob("*.*") if f.name not in garder), key=lambda f: f.stat().st_mtime)[:-40]:   # garde les 40 derniers sons
             f.unlink(missing_ok=True)
 
     async def boucle(self):
@@ -528,6 +560,7 @@ class Live:
             await self.cerveau.verifier_modele(session)
             self.journal(f"IA : {self.cerveau.modele}" if self.cerveau.ia_ok else f"IA coupée ({self.cerveau.derniere_erreur})")
             suivant = None
+            remplit = asyncio.create_task(self.remplir_reserve())
             while True:
                 if self.pause:
                     if suivant:
@@ -556,12 +589,21 @@ class Live:
                     continue
                 self.invalide = False
                 lecture = asyncio.create_task(self.jouer(msg))
+                if msg["duree"] > 9 and remplit.done():              # une longue phrase laisse le temps de refaire des réserves
+                    remplit = asyncio.create_task(self.remplir_reserve())
                 avance = self.r.get("preparer_avant_fin_s", 3.5)
                 fait, _ = await asyncio.wait({lecture}, timeout=max(0.0, msg["duree"] - avance))
                 if not fait and not self.pause:
                     suivant = asyncio.create_task(self.preparer(session))
                 await lecture
-                await asyncio.sleep(self.r.get("pause_entre_phrases_s", 0.7))
+                p = self.r.get("pause_entre_phrases_s", 0.3)
+                await asyncio.sleep(random.uniform(0.6, 1.3) * p)            # jamais deux fois le même souffle
+                if suivant and not suivant.done() and not self.pause and msg["situation"] != "fin":
+                    await asyncio.wait({suivant}, timeout=0.15)
+                    if not suivant.done() and self.reserve and time.time() - self.derniere_liaison > 9:
+                        self.derniere_liaison = time.time()                 # la suite tarde : une phrase courte, déjà prête
+                        await self.jouer(self.reserve.pop(0))
+                        await asyncio.sleep(random.uniform(0.6, 1.3) * p)
 
     def arreter(self):
         print("Moun's s'éteint. À bientôt !", flush=True)
@@ -624,6 +666,15 @@ class Live:
                 self.invalide = True
                 self.journal("Moun's dit au revoir puis s'éteint…")
                 asyncio.get_event_loop().call_later(40, self.arreter)    # au cas où l'au revoir ne passe pas
+        elif o == "musique":
+            if "morceau" in d and (d["morceau"] == "" or d["morceau"] in self.morceaux()):
+                self.musique["morceau"] = d["morceau"]
+            if "volume" in d:
+                self.musique["volume"] = max(0, min(100, int(d["volume"])))
+            await self.envoyer("scene", {"type": "musique", "musique": self.musique})
+        elif o == "qualite" and d.get("valeur") in ("auto", "belle", "legere"):
+            self.qualite = d["valeur"]
+            await self.envoyer("scene", {"type": "qualite", "qualite": self.qualite})
         elif o == "vider":
             self.arrivees.clear(); self.questions.clear(); self.mercis.clear()
         await self.envoyer("regie", self.etat())
@@ -726,6 +777,10 @@ def application(live):
         if role != "regie":
             etat.pop("gardees", None)                 # questions gardées (prénoms, numéros) : pour la régie seulement
         await w.send_json(etat)
+        if role == "scene":
+            ua = request.headers.get("User-Agent", "")
+            live.mesures[w] = {"ou": "OBS" if "OBS/" in ua else "TikTok LIVE Studio" if "tiktok" in ua.lower() else "un navigateur", "ips": None, "legere": False}
+        await live.envoyer("regie", live.affichages())
         if role == "regie":
             await w.send_json({"type": "journal", "h": time.strftime("%H:%M:%S"),
                                "texte": f"Adresse de la scène (LIVE Studio « Lien » ou OBS « Navigateur ») : {adresse_scene(request)}"})
@@ -735,9 +790,14 @@ def application(live):
             d = json.loads(m.data)
             if d.get("type") == "fini" and d.get("id") in live.fini:
                 live.fini[d["id"]].set()
+            elif role == "scene" and d.get("type") == "mesure":
+                live.mesures[w].update(ips=int(d.get("ips") or 0), legere=bool(d.get("legere")))
+                await live.envoyer("regie", live.affichages())
             elif role == "regie" and d.get("type") == "ordre":
                 await live.ordre(d)
         live.clients[role].discard(w)
+        live.mesures.pop(w, None)
+        await live.envoyer("regie", live.affichages())
         return w
 
     def fichier(f):
@@ -762,6 +822,8 @@ def application(live):
         return web.Response(status=204)
     app.router.add_get("/favicon.ico", rien)
     app.router.add_static("/audio", AUDIO)
+    (ICI / "musique").mkdir(exist_ok=True)
+    app.router.add_static("/musique", ICI / "musique")
     app.router.add_static("/logos", chemins.LOGOS)
     app.router.add_static("/images", ICI / "images")
     app.router.add_static("/page", page)

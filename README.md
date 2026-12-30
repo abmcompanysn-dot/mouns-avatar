@@ -13,6 +13,8 @@
 - **Un visage réaliste** : quatre photos d'une même personne, un maillage du visage, et des lèvres calculées en écoutant la voix, son par son (`studio/levres.py`). Les produits défilent derrière elle.
 - **Elle répond** : la question s'affiche avec le prénom, puis elle répond. Elle suit le fil (« et c'est combien ? » porte sur le produit dont on vient de parler).
 - **Elle ne fait pas semblant** : elle dit qu'elle est une IA. Quand elle ne sait pas, elle le dit et garde la question pour l'équipe.
+- **Elle réagit** : un « bisou » dans le chat se pose sur sa joue, les j'aime font monter des cœurs, et elle invite le public à tapoter l'écran.
+- **Pas de blanc** : la phrase suivante se prépare pendant qu'elle parle, avec une musique de fond au choix (trois morceaux composés pour le projet, dans `live/avatar-ia/musique`) qui baisse sous la voix.
 - **Quiz et votes** : le public écrit 1, 2 ou 3 et les résultats bougent à l'écran.
 - **Vous gardez la main** depuis la régie : pause, phrase imposée, changement de sujet, produit à montrer.
 

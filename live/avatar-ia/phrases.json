@@ -165,6 +165,11 @@
     "Le numéro à retenir aujourd'hui : {numero}. Écrivez-nous, même pour une toute petite question."
   ],
   "engagement": [
+    "Tapotez l'écran, laissez-moi un cœur ! Plus vous tapotez, plus on est nombreux ici.",
+    "Envie de me faire plaisir ? Écrivez bisou dans le chat, et regardez bien ma joue !",
+    "Un bisou dans le chat, et il arrive sur mon visage, en direct. Allez, qui commence ?",
+    "Tapotez, tapotez, tapotez ! Je vois les cœurs monter, ça me donne de l'énergie.",
+    "Réagissez, ne restez pas silencieux : un cœur, un bisou, un petit mot, tout me va !",
     "Si ce que je dis vous plaît, tapotez l'écran ! Chaque cœur nous aide à être vus par plus de monde.",
     "Appuyez sur le plus pour nous suivre : comme ça, vous ne ratez aucun direct de {entreprise}.",
     "Je vais être honnête avec vous : on fait du bon travail, mais on manque de visibilité. Vous pouvez nous aider : partagez ce direct à un ami.",
@@ -222,6 +227,12 @@
   "causerie_metier": [
     "{nom}, {suite}"
   ],
+  "causerie_bisou": [
+    "Oh, un bisou de {nom} ! Il est arrivé pile sur ma joue. Merci !",
+    "Merci {nom} pour le bisou ! Regardez, il est sur mon visage. Qui en envoie un autre ?",
+    "{nom} m'envoie un bisou en direct ! Si je pouvais rougir, ce serait maintenant.",
+    "Bisou bien reçu, {nom}, ça me touche ! Et les autres, vous dormez ?"
+  ],
   "causerie_compliment": [
     "Merci {nom} ! Si je pouvais rougir, je le ferais.",
     "{nom}, arrête, mes circuits chauffent ! Merci.",
@@ -278,5 +289,15 @@
   ],
   "sondage_vide": [
     "Personne n'a voté ? D'accord, je garde le suspense pour la prochaine fois."
+  ],
+  "en_attendant": [
+    "Restez avec moi, la suite arrive. Et si une question vous passe par la tête, écrivez-la, je lis tout.",
+    "Vous êtes toujours là ? Alors dites-moi bonjour dans le chat, même avec un seul mot, ça me fait plaisir.",
+    "Au fait, dites-moi d'où vous me regardez. J'aime bien savoir avec qui je parle.",
+    "Prenez une seconde pour partager le direct avec quelqu'un que ça peut intéresser, et on continue ensemble.",
+    "Si vous venez d'arriver, installez-vous tranquillement. Je parle, vous écrivez, et je vous réponds.",
+    "Ne soyez pas timides, il n'y a pas de question bête ici. Moi aussi, j'ai tout appris petit à petit.",
+    "Pendant que je réfléchis à la suite, dites-moi : l'intelligence artificielle, vous l'utilisez déjà, vous ?",
+    "J'aime bien quand le chat bouge un peu. Allez, écrivez-moi votre prénom, que je vous salue comme il faut."
   ]
 }

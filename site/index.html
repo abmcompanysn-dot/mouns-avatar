@@ -107,6 +107,7 @@
         <button data-clip="avatar">Je peux avoir un avatar comme toi ?</button>
         <button data-clip="humain">Tu es une vraie personne ?</button>
         <button data-clip="couture">Je suis couturière</button>
+        <button data-clip="bisou">Je t'envoie un bisou 💋</button>
         <button data-clip="quiz">Lance un quiz !</button>
       </div>
     </div>
@@ -194,6 +195,7 @@ async function dire(cle, plus = {}) {
   joue = cle; votes.hidden = cle !== "quiz";
   document.getElementById("invite").textContent = cle === "quiz" ? "À vous : 1, 2 ou 3 ?" : "Écrivez-lui (avec le son)";
   appel({ ...clips[cle], ...plus, id: cle + Date.now() });
+  if (cle === "bisou") setTimeout(() => appel({ type: "reaction", sorte: "bisou", prenom: "Visiteur" }), 500);
 }
 document.querySelectorAll("[data-clip]").forEach(b => b.onclick = () => dire(b.dataset.clip));
 votes.querySelectorAll("button").forEach(b => b.onclick = () => {

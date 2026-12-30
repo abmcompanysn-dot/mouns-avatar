@@ -58,6 +58,68 @@ async def en_direct(dit, mp3, debit="+10%", hauteur="+0Hz", voix=REMY):
         raise RuntimeError(str(e)) from None
 
 
+def _intonation(phrase, i, debit, hauteur):
+    """Débit et hauteur d'une phrase : une personne ne dit jamais deux phrases de suite sur le même ton. Écarts légers, toujours les mêmes pour un même texte."""
+    import random
+    import re
+    h = random.Random(phrase)
+    d, p = int(debit.strip("%")) + h.randint(-2, 2), int(hauteur.replace("Hz", "")) + h.randint(-2, 2)
+    if phrase.rstrip().endswith("?"):
+        p += 4
+    elif phrase.rstrip().endswith("!"):
+        d, p = d + 3, p + 5
+    if re.search(r"\d|mille|cents?\b|francs|numéro|WhatsApp", phrase):
+        d -= 6                                                    # un prix, un numéro : on ralentit pour être compris
+    if len(phrase.split()) <= 3:
+        d -= 3
+    return f"{d:+d}%", f"{p:+d}Hz"
+
+
+async def en_direct_vivant(dit, wav, debit="+6%", hauteur="+0Hz", voix=REMY):
+    """Comme en_direct, en plus humain : chaque phrase a son intonation, une vraie petite pause les sépare, et l'enregistrement
+    commence et finit au ras de la voix (le service laisse presque une seconde de blanc à la fin). Écrit un .wav, rend les mots."""
+    import random
+    import re
+    import miniaudio
+    sr = 24000
+    morceaux = [m.strip() for m in re.split(r"(?<=[.!?…])\s+(?=[A-ZÀÂÉÈÊÎÔÇ«])", dit.strip()) if m.strip()]
+    phrases = []
+    for m in morceaux:                                            # « Oui ! » seul, c'est haché : on le garde avec la suite
+        if phrases and (len(phrases[-1].split()) < 3 or len(m.split()) < 3):
+            phrases[-1] += " " + m
+        else:
+            phrases.append(m)
+    wav = Path(wav)
+    wav.parent.mkdir(parents=True, exist_ok=True)
+    tmp = [wav.with_name(f"{wav.stem}-{i}.part") for i in range(len(phrases))]
+    try:
+        prises = await asyncio.gather(*(_synthese(p, t, *_intonation(p, i, debit, hauteur), voix, essais=2) for i, (p, t) in enumerate(zip(phrases, tmp))))
+        def monter():
+            h, sortie, mots, t0 = random.Random(dit), [], [], 0.0
+            for i, (t, ms) in enumerate(zip(tmp, prises)):
+                d = miniaudio.decode(t.read_bytes(), output_format=miniaudio.SampleFormat.FLOAT32, nchannels=1, sample_rate=sr)
+                x = np.frombuffer(d.samples, np.float32)
+                fort = np.where(np.abs(x) > .006)[0]
+                a, b = max(0, fort[0] - 700), min(len(x), fort[-1] + 2400)
+                y = x[a:b].copy()
+                y[:200] *= np.linspace(0, 1, 200); y[-1200:] *= np.linspace(1, 0, 1200)
+                mots += [[m, round(max(0, u - a / sr) + t0, 3), round(max(.02, min(v, b / sr) - a / sr) + t0, 3)] for m, u, v in ms]
+                sortie.append(y)
+                if i < len(phrases) - 1:
+                    pause = np.zeros(int(sr * (h.uniform(.16, .30) + (.10 if phrases[i].endswith(("?", "…")) else 0))), np.float32)
+                    sortie.append(pause); t0 += len(pause) / sr
+                t0 += len(y) / sr
+            y = np.concatenate(sortie)
+            wavfile.write(wav, sr, (np.clip(y, -1, 1) * 32767).astype(np.int16))
+            return mots
+        return await asyncio.to_thread(monter)
+    except SystemExit as e:
+        raise RuntimeError(str(e)) from None
+    finally:
+        for t in tmp:
+            t.unlink(missing_ok=True)
+
+
 def phrase(dit, base, debit="+10%", hauteur="+0Hz", voix=REMY, sr=SR):
     """Une phrase -> base.mp3 (brut) et base.wav (silences du début et de la fin retirés).
 

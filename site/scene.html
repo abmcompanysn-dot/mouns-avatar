@@ -176,7 +176,7 @@
   #jeu footer li:first-child { color: var(--or-clair); }
 
   canvas#effets { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
-  #merci { position: absolute; left: 0; right: 0; top: 1120px; text-align: center; z-index: 9; pointer-events: none; opacity: 0;
+  #merci { position: absolute; left: 0; right: 0; top: 1040px; text-align: center; z-index: 9; pointer-events: none; opacity: 0;
     font: 700 58px/1.1 var(--hud); color: var(--or-clair); text-shadow: 0 4px 24px #000, 0 0 40px rgba(212,166,74,.7); }
   #merci.va { animation: merci 3.4s cubic-bezier(.2,1.2,.3,1) both; }
   @keyframes merci { 0% { opacity: 0; transform: scale(.5); } 12%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-50px); } }
@@ -214,6 +214,13 @@
   #scene.humaine #plaque > b, #scene.humaine #plaque > span { margin: 0; } #scene.humaine #plaque > span { padding: 9px 14px; background: rgba(5,12,10,.78); } #scene.humaine #plaque em { display: none; } #scene.humaine #contact { margin: 0 0 0 auto; background: rgba(6,40,24,.92); }
   #scene.humaine .sujet h1, #scene.humaine .sujet small { text-shadow: 0 3px 18px #000; }
   #scene.humaine #accueils { top: 470px; }
+  /* les lueurs refaites à chaque image coûtent cher à la carte graphique et ne se voient pas sur ce fond */
+  #scene.humaine .marque img, #scene.humaine #plaque b, #scene.humaine #produit .tete img { filter: none; }
+  #scene.humaine .accueil { animation-name: entrerNet; } #scene.humaine .accueil.sort { animation-name: sortirNet; }
+  @keyframes entrerNet { from { opacity: 0; transform: translateX(-90px); } } @keyframes sortirNet { to { opacity: 0; transform: translateX(-60px); } }
+  #effets { display: none; }
+  /* version légère (PC chargé) : le mur ne défile plus */
+  #scene.legere #mur .colonne { animation-play-state: paused; }
   #scene.humaine #paroles { background: linear-gradient(180deg, rgba(7,18,15,.93), rgba(4,10,9,.93)); }
   @media (prefers-reduced-motion: reduce) { #mur .colonne, .tourne, #balayage, .direct i { animation: none; } }
 </style>
@@ -388,7 +395,7 @@
 
   <div id="accueils"></div>
   <div id="paroles" class="vide chanfrein" data-nom="Moun's"></div>
-  <div id="actions" aria-hidden="true"><span><b>♥</b>Tapotez</span><span><b>+</b>Suivez</span><span><b>↗</b>Partagez</span></div>
+  <div id="actions" aria-hidden="true"><span><b>♥</b>Tapotez</span><span><b>💋</b>Bisou</span><span><b>+</b>Suivez</span><span><b>↗</b>Partagez</span></div>
 
   <aside id="produit" class="chanfrein">
     <div class="photo" id="p-photo"></div>
@@ -425,10 +432,41 @@ function preparerSon() {
   analyseur = audioCtx.createAnalyser();
   analyseur.fftSize = 512; analyseur.smoothingTimeConstant = .55;
   tps = new Float32Array(analyseur.fftSize); freq = new Uint8Array(analyseur.frequencyBinCount);
-  src.connect(analyseur); analyseur.connect(audioCtx.destination);
+  // la voix de synthèse est sèche et un peu froide : un peu de grave, moins de sifflantes, un volume égal, et l'écho léger d'une vraie pièce
+  const filtre = (type, hz, gain = 0, q = .8) => { const n = audioCtx.createBiquadFilter(); n.type = type; n.frequency.value = hz; n.gain.value = gain; n.Q.value = q; return n; };
+  const comp = audioCtx.createDynamicsCompressor(); comp.threshold.value = -22; comp.ratio.value = 2.5; comp.attack.value = .006; comp.release.value = .14;
+  const chaine = [analyseur, filtre("highpass", 75), filtre("lowshelf", 190, 2), filtre("peaking", 2800, 1.2), filtre("highshelf", 7500, -2), comp];
+  chaine.reduce((a, b) => { a.connect(b); return b; });
+  const n = Math.round(audioCtx.sampleRate * .22), piece = audioCtx.createBuffer(2, n, audioCtx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = piece.getChannelData(c); for (let i = Math.round(n * .04); i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-7 * i / n); }
+  const salle = audioCtx.createConvolver(), dose = audioCtx.createGain(); salle.buffer = piece; dose.gain.value = .07;
+  src.connect(analyseur); comp.connect(audioCtx.destination); comp.connect(salle); salle.connect(dose); dose.connect(audioCtx.destination);
+  volMusique = audioCtx.createGain(); volMusique.gain.value = 0; volMusique.connect(audioCtx.destination);
+  lecteur.addEventListener("play", doserMusique); lecteur.addEventListener("ended", doserMusique);
   if (audioCtx.state === "suspended") void 0;
 }
 $("#son").addEventListener("click", () => { audioCtx.resume(); $("#son").style.display = "none"; });
+/* ---------- musique de fond : elle baisse quand Moun's parle, remonte quand elle se tait ---------- */
+var volMusique, musique = { morceau: "", volume: 45 }, pisteMusique = null, numeroMusique = 0;
+function doserMusique() {
+  if (!volMusique) return;
+  const parle = !lecteur.paused && !lecteur.ended, v = musique.volume / 100;
+  volMusique.gain.setTargetAtTime(v * v * (parle ? .9 : 1.7), audioCtx.currentTime, parle ? .12 : .5);
+}
+async function jouerMusique(m) {
+  const change = m.morceau !== musique.morceau; musique = { ...m }; doserMusique();
+  if (!change) return;
+  const moi = ++numeroMusique, ancienne = pisteMusique; pisteMusique = null;
+  if (ancienne) { ancienne.fondu.gain.setTargetAtTime(0, audioCtx.currentTime, .5); ancienne.stop(audioCtx.currentTime + 3); }
+  if (!m.morceau) return;
+  try {
+    const son = await audioCtx.decodeAudioData(await (await fetch("/musique/" + encodeURIComponent(m.morceau))).arrayBuffer());
+    if (moi !== numeroMusique) return;                 // un autre morceau a été choisi entre-temps
+    const p = audioCtx.createBufferSource(); p.buffer = son; p.loop = true;
+    p.fondu = audioCtx.createGain(); p.fondu.gain.value = 0; p.fondu.gain.setTargetAtTime(1, audioCtx.currentTime, .8);
+    p.connect(p.fondu); p.fondu.connect(volMusique); p.start(); pisteMusique = p;
+  } catch (e) { console.warn("musique", e); }
+}
 function niveau() {
   if (!analyseur || lecteur.paused) return 0;
   analyseur.getFloatTimeDomainData(tps);
@@ -462,11 +500,27 @@ function bouche(ouv, sourire) {
 
 /* ---------- vie de l'avatar ---------- */
 let ouverture = 0, prochainClin = 2500, clin = 0, regard = [0, 0], cibleRegard = [0, 0], prochainRegard = 0, joie = 0, amour = 0;
-function vivre(t) {
+let motIci = -1;
+function vivre(t) {                                    // commun à toutes les présentatrices : les mots à l'écran, la fiche produit
+  if (performance.now() > finGeste) geste = "neutre";
+  if (enCours && enCours.mots && !lecteur.paused) {
+    const tc = lecteur.currentTime, mots = enCours.mots; let k = 0;
+    while (k < mots.length && tc >= mots[k][2]) k++;
+    const code = k * 2 + (k < mots.length && tc >= mots[k][1] ? 1 : 0);
+    if (code !== motIci) {                             // on ne touche à la page que si le mot a changé
+      motIci = code; let ici = 0;
+      enCours.spans.forEach((s, i) => { const [, d0, d1] = mots[i] || [0, 1e9, 1e9]; const c = tc >= d1 ? "dit" : tc >= d0 ? "maintenant" : "";
+        if (s.className !== c) s.className = c; if (tc >= d0) ici = i; });
+      const p = enCours.spans[ici].dataset.p;
+      enCours.spans.forEach(s => { const h = s.dataset.p !== p; if (s.hidden !== h) s.hidden = h; });
+    }
+  }
+  if (finProduit && performance.now() > finProduit) { scene.classList.remove("avec-produit"); finProduit = 0; }
+}
+function vivreDessin(t) {                              // l'androïde dessiné (2D) : seulement quand c'est lui à l'écran
   const n = niveau();
   const cible = Math.min(1, Math.max(0, (n - .01) * 9));
   ouverture += (cible - ouverture) * (cible > ouverture ? .55 : .25);
-  if (performance.now() > finGeste) geste = "neutre";
   const heureux = geste === "sourire" || geste === "enthousiaste" || geste === "coeur";
   amour += ((geste === "coeur" ? 1 : 0) - amour) * .12;
   joie += ((heureux && geste !== "coeur" && ouverture < .35 ? 1 : 0) - joie) * .08;       // yeux en arc quand il sourit sans parler
@@ -502,16 +556,6 @@ function vivre(t) {
   const dy = Math.sin(t / 2400) * 6;
   $("#tete").setAttribute("transform", `translate(0 ${(dy - ouverture * 3 * ampl).toFixed(1)}) rotate(${rot.toFixed(2)} 400 700)`);
   $("#buste").setAttribute("transform", `translate(0 ${(dy * .45).toFixed(1)})`);
-
-  if (enCours && enCours.mots && !lecteur.paused) {
-    const tc = lecteur.currentTime;
-    let ici = 0;
-    enCours.spans.forEach((s, i) => { const [, d0, d1] = enCours.mots[i] || [0, 1e9, 1e9]; s.className = tc >= d1 ? "dit" : tc >= d0 ? "maintenant" : "";
-      if (tc >= d0) ici = i; });
-    const p = enCours.spans[ici].dataset.p;
-    enCours.spans.forEach(s => { s.hidden = s.dataset.p !== p; });
-  }
-  if (finProduit && performance.now() > finProduit) { scene.classList.remove("avec-produit"); finProduit = 0; }
 }
 
 /* ---------- fond : faisceaux, sol en grille, particules ---------- */
@@ -640,8 +684,9 @@ function gerbe(x, y, n, sorte) {
   }
 }
 function effets(k = 1) {                               // k = retard sur 30 images/s : même durée sur un PC lent
-  if (!eclats.length && !effetsSales) return;
-  ce.clearRect(0, 0, 1080, 1920); effetsSales = eclats.length > 0;
+  if (!eclats.length && !bisous.length && !effetsSales) return;
+  ce.canvas.style.display = eclats.length || bisous.length ? "block" : "none";         // vide : la carte graphique n'a rien à empiler
+  ce.clearRect(0, 0, 1080, 1920); effetsSales = eclats.length + bisous.length > 0; dessinerBisous();
   for (let i = eclats.length - 1; i >= 0; i--) {
     const p = eclats[i];
     p.x += p.vx * k; p.y += p.vy * k; p.vy += p.g * k; p.vie -= p.d * k;
@@ -656,12 +701,39 @@ function effets(k = 1) {                               // k = retard sur 30 imag
   }
   ce.globalAlpha = 1;
 }
+/* un bisou écrit dans le chat : la trace de rouge à lèvres vole jusqu'à la joue, y reste, et suit la tête */
+const bisous = []; let coteBisou = 0;
+const LEVRES = [new Path2D("M-50,-3C-36,-20-20,-32-10,-30C-5,-29-2,-24 0,-22C2,-24 5,-29 10,-30C20,-32 36,-20 50,-3C34,-8 18,-9 0,-5C-18,-9-34,-8-50,-3Z"),
+  new Path2D("M-46,5C-30,1-14,2 0,5C14,2 30,1 46,5C34,24 17,33 0,33C-17,33-34,24-46,5Z")];
+function poserBisou() {
+  const joues = window.moun && window.moun.joues; if (!joues) return gerbe(500, 1000, 30, "coeur");
+  coteBisou = (coteBisou + 1) % joues.length;
+  bisous.push({ p: joues[coteBisou], t: performance.now(), a: (coteBisou % 2 ? .3 : -.32) + (Math.random() - .5) * .2, fait: false });
+  if (bisous.length > joues.length) bisous.shift();
+}
+let glisse = 0;                                        // elle se décale à gauche quand une fiche s'ouvre
+function dessinerBisous() {                            // par-dessus les cœurs, à la même cadence que le visage
+  glisse += ((scene.classList.contains("avec-produit") || scene.classList.contains("avec-jeu") ? -285 : 0) - glisse) * .13;
+  const m = performance.now();
+  for (let i = bisous.length - 1; i >= 0; i--) {
+    const b = bisous[i], age = (m - b.t) / 1000; if (age > 14) { bisous.splice(i, 1); continue; }
+    const s = window.moun.suivre(...b.p), x = s[0] + glisse, y = s[1] + 190, v = Math.min(1, age / .55), q = 1 - (1 - v) ** 3;          // le vol
+    if (v >= 1 && !b.fait) { b.fait = true; gerbe(x, y, 16, "coeur"); }
+    const choc = b.fait ? 1 + .35 * Math.exp(-(age - .55) * 9) * Math.cos((age - .55) * 22) : 1, e = (2.6 - 1.75 * q) * choc;
+    ce.save(); ce.globalAlpha = (b.fait ? .8 : .95) * Math.min(1, age * 8) * Math.min(1, (14 - age) / 2);
+    ce.translate(x + (1 - q) * 330, y + (1 - q) * 760); ce.rotate(b.a + (1 - q) * 1.4); ce.scale(e, e); if (b.fait) ce.globalCompositeOperation = "source-over";
+    ce.fillStyle = "#c4143f"; ce.fill(LEVRES[0]); ce.fill(LEVRES[1]);
+    ce.strokeStyle = "rgba(255,205,200,.38)"; ce.lineWidth = 1.6; ce.beginPath();                          // les petits plis d'une vraie bouche
+    for (let k = -4; k <= 4; k++) { ce.moveTo(k * 8.5, -9 - (4 - Math.abs(k)) * .6); ce.lineTo(k * 8, -19 + Math.abs(k) * 1.6); ce.moveTo(k * 8, 9); ce.lineTo(k * 7.2, 25 - Math.abs(k) * 2.6); }
+    ce.stroke(); ce.restore();
+  }
+}
 function reagir(m) {
   if (m.sorte === "jaime") return gerbe(860, 1240, Math.min(14, Math.max(2, m.nb || 3)), "coeur");
-  gerbe(500, 1000, 30, "coeur"); gerbe(500, 860, 50, "eclat");
+  if (m.sorte === "bisou") poserBisou(); else { gerbe(500, 1000, 30, "coeur"); gerbe(500, 860, 50, "eclat"); }
   if (!enCours || lecteur.paused) { geste = "coeur"; finGeste = performance.now() + 3500; }
   const el = $("#merci");
-  el.textContent = `${m.prenom} ${{ cadeau: "offre un cadeau !", abonne: "s'abonne !", partage: "partage le direct !" }[m.sorte] || ""}`;
+  el.textContent = `${m.prenom} ${{ cadeau: "offre un cadeau !", abonne: "s'abonne !", partage: "partage le direct !", bisou: "t'envoie un bisou !" }[m.sorte] || ""}`;
   el.classList.remove("va"); void el.offsetWidth; el.classList.add("va");
 }
 
@@ -685,16 +757,17 @@ function halo(t) {
 }
 
 /* ---------- une seule boucle, 30 images par seconde : ménage le PC qui diffuse ---------- */
-let derniere = 0;
+// Seuil à 25 ms et pas 31 : OBS donne une image toutes les 33 ms, à 1 ou 2 ms près. À 31, une image sur deux sautait parfois.
+let derniere = 0, compteImages = 0;
 function boucle(t) {
   requestAnimationFrame(boucle);
-  if (t - derniere < 31) return;
+  if (t - derniere < 25) return;
+  compteImages++;
   const retard = Math.min(15, (t - derniere) / 33.3);
   derniere = t;
-  const humaine = scene.classList.contains("humaine");
   vivre(t); effets(retard);
-  if (!humaine) fond(t);
-  if (!humaine && !scene.classList.contains("trois-d")) halo(t);
+  if (scene.classList.contains("humaine")) window.moun.image(t);       // une seule présentatrice est calculée à la fois
+  else { fond(t); if (!scene.classList.contains("trois-d")) { vivreDessin(t); halo(t); } }
   if (finJeu) {
     const s = Math.max(0, Math.ceil((finJeu - performance.now()) / 1000)), b = $("#jeu header b");
     if (b.textContent !== String(s)) { b.textContent = s; b.classList.toggle("presse", s <= 5); }
@@ -702,6 +775,25 @@ function boucle(t) {
 }
 const etiquettes = ["Sujet du direct", "Pose ta question, je te réponds"];
 setInterval(() => { etiquettes.reverse(); $(".sujet small").textContent = etiquettes[0]; }, 8000);
+
+/* ---------- fluidité : la scène se mesure, prévient la régie et s'allège toute seule si le PC ne suit pas ---------- */
+let qualite = "auto", legere = false, lentes = 0, debutMesure = performance.now();
+function reglerQualite(q) {                            // auto, belle ou legere (choix fait dans la régie)
+  if (q === qualite) return;
+  qualite = q; lentes = 0; legere = q === "legere"; appliquerQualite();
+}
+function appliquerQualite() {
+  scene.classList.toggle("legere", legere);
+  window.moun.legere = legere; if (window.moun.redimensionner) window.moun.redimensionner();
+}
+setInterval(() => {
+  const h = performance.now(), ips = Math.round(compteImages * 1000 / (h - debutMesure));
+  compteImages = 0; debutMesure = h;
+  if (document.hidden) return;                         // onglet caché : la mesure ne veut rien dire
+  lentes = ips < 23 ? lentes + 1 : 0;
+  if (qualite === "auto" && !legere && lentes >= 3) { legere = true; lentes = 0; appliquerQualite(); }
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "mesure", ips, legere }));
+}, 3000);
 
 /* ---------- mur de produits (présentatrice réaliste) ---------- */
 function remplirMur(produits) {
@@ -762,7 +854,7 @@ function parler(m) {
   });
   if (mots) spans.forEach(s => { s.hidden = s.dataset.p !== "0"; });
   box.append(...spans); box.classList.remove("vide");
-  enCours = { id: m.id, mots, spans };
+  enCours = { id: m.id, mots, spans }; motIci = -1;
   window.dispatchEvent(new CustomEvent("moun-parle", { detail: m }));
   geste = m.geste || "neutre"; finGeste = performance.now() + (m.duree || 4) * 1000 + 1500;
   if (m.public) questionEnReponse(m);
@@ -774,7 +866,7 @@ function parler(m) {
     const c = $("#contact"); c.classList.add("appel"); clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove("appel"), dure);
   }
   const act = $("#actions");
-  act.classList.toggle("visible", m.situation === "engagement" || /tapot|partag|suivez|likez|abonnez/i.test(m.texte));
+  act.classList.toggle("visible", m.situation === "engagement" || /tapot|partag|suivez|likez|abonnez|bisou/i.test(m.texte));
   clearTimeout(act._t); act._t = setTimeout(() => act.classList.remove("visible"), dure);
   const fini = () => {
     if (!enCours || enCours.id !== m.id) return;
@@ -796,6 +888,8 @@ function connecter() {
   ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws?role=scene${k ? "&k=" + encodeURIComponent(k) : ""}`);
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
+    if (m.qualite) reglerQualite(m.qualite);
+    if (m.musique) jouerMusique(m.musique);
     if (m.type === "etat") {
       $("#sujet").textContent = m.theme; $("#marque").textContent = (m.marque && m.marque.nom) || "ABMCY";
       if (m.marque && m.marque.logo) { $("#marque-logo").src = m.marque.logo; $("#marque-logo").classList.add("mot"); $("#marque").hidden = true; }
@@ -825,7 +919,7 @@ preparerSon();
 $("#son").remove();
 window.demo = m => { if (audioCtx.state === "suspended") audioCtx.resume();
   if (m.type === "parle") { lecteur.pause(); if (!m.public && active) questionFinie(); if (!m.jeu && !m.resultat) fermerJeu(); parler(m); }
-  else if (m.type === "votes") votes(m.comptes); };
+  else if (m.type === "votes") votes(m.comptes); else if (m.type === "reaction") reagir(m); };
 $("#marque-logo").src = "/logos/mahu-logo-blanc.png"; $("#marque-logo").classList.add("mot"); $("#marque").hidden = true;
 $("#plaque em").hidden = true; $("#plaque em").style.display = "none";
 $("#sujet").textContent = "Un avatar qui répond en direct"; $(".pastille.direct").lastChild.textContent = "Démo";

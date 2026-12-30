@@ -62,7 +62,26 @@ for oeil in YEUX:                                       # la zone des yeux devie
     alpha_yeux = np.maximum(alpha_yeux, np.clip(1.5 - d / 44, 0, 1))
     pli = (d < 50) & (tous["ferme"][:, 1] < c[1] - 5) & (np.abs(paupieres).sum(1) == 0)
     paupieres[pli, 1] += 6 * np.clip(1 - d[pli] / 50, 0, 1)
-json.dump({"boite": [x0, y0, x1 - x0, y1 - y0], "tri": tri.ravel().tolist(),
+# expressions, sans autre photo : de petits déplacements de la peau autour des sourcils et de la bouche (en pixels, à force 1)
+T, D = tous["ferme"], np.linalg.norm
+def autour(points, sigma): return np.exp(-(np.min([D(T - T[i], axis=1) for i in points], 0) / sigma) ** 2)
+SOURCILS = [70, 63, 105, 66, 107, 46, 53, 52, 65, 55, 300, 293, 334, 296, 336, 276, 283, 282, 295, 285]
+PAUPIERES = [i for o in YEUX for h, b in o for i in (h, b)] + [33, 133, 362, 263]
+sourcils = np.zeros((len(T), 2)); sourcils[:, 1] = -13 * autour(SOURCILS, 24)
+sourcils[PAUPIERES] *= .25                                     # l'œil s'ouvre à peine quand le sourcil monte
+sourire = np.zeros((len(T), 2))
+for coin, sens in ((61, -1), (291, 1)):
+    g = autour([coin], 30); sourire += np.stack([sens * 9 * g, -8 * g], 1)
+sourire[:, 1] -= 5 * autour([50, 205, 280, 425], 32)          # les pommettes montent
+for h, b in [p for o in YEUX for p in o]: sourire[b] = [0, -2.2]   # et l'œil sourit aussi
+bord = np.min([D(T - T[i], axis=1) for i in OVALE], 0)
+fige = np.clip(bord / 30, 0, 1); fige[OVALE] = 0; fige[468:] = 0
+sourcils *= fige[:, None]; sourire *= fige[:, None]
+alpha_peau = np.maximum(alpha, fige)                          # tout l'intérieur du visage est dessiné, le bord reste celui de la photo
+iris = R["ferme"][[468, 473]]
+rayon = float(np.mean([D(R["ferme"][33] - R["ferme"][133]), D(R["ferme"][362] - R["ferme"][263])]) / 2)
+json.dump({"sourcils": sourcils.round(2).ravel().tolist(), "sourire": sourire.round(2).ravel().tolist(), "alphaPeau": alpha_peau.round(3).tolist(),
+           "iris": [*iris.ravel().round(1).tolist(), round(rayon, 1)], "boite": [x0, y0, x1 - x0, y1 - y0], "tri": tri.ravel().tolist(),
            "points": {n: t.round(2).ravel().tolist() for n, t in tous.items()},
            "alpha": alpha.round(3).tolist(), "alphaYeux": alpha_yeux.round(3).tolist(), "paupieres": paupieres.round(2).ravel().tolist(),
            "tete": [float(centre[0]), float(centre[1]), float(menton)]},
